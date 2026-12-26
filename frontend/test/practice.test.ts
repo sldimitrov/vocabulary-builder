@@ -46,7 +46,7 @@ before(async () => {
 })
 
 test('a session introduces five new words, the urgent list first, and asks each in two ways', async () => {
-  assert.deepEqual((await as(sam, 'select practice_summary() as s'))[0], { s: { due: 0, fresh: 7, best: {} } })
+  assert.deepEqual((await as(sam, 'select practice_summary() as s'))[0], { s: { due: 0, fresh: 7, own: { due: 0, fresh: 0 }, level: null, best: {} } })
   const round = await start(sam, 'practice')
   assert.equal(round.intros.length, 5)
   assert.ok(round.intros.some((i) => i.lemma === 'piece of cake'))
@@ -73,7 +73,7 @@ test('a session introduces five new words, the urgent list first, and asks each 
   assert.deepEqual(saved.find((c) => c.word === known.lemma), { word: known.lemma, status: 'known', days: 60, lapses: 0 })
   assert.deepEqual(saved.find((c) => c.word === missed.lemma), { word: missed.lemma, status: 'learning', days: 0, lapses: 2 })
   assert.equal(saved.filter((c) => c.days === 1).length, 3)
-  assert.deepEqual((await as(sam, 'select practice_summary() as s'))[0], { s: { due: 0, fresh: 2, best: {} } })
+  assert.deepEqual((await as(sam, 'select practice_summary() as s'))[0], { s: { due: 0, fresh: 2, own: { due: 0, fresh: 0 }, level: null, best: {} } })
 })
 
 test('my words: everything practised so far, and only your own', async () => {

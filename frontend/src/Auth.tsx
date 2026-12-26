@@ -79,7 +79,7 @@ export function Auth() {
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Vocabulary</span> Builder</p>
+        <p className="brand"><span className="marked">Stay</span>words</p>
         <h1>Words from your lessons, practised until they stick.</h1>
       </header>
 
@@ -123,6 +123,8 @@ export function Auth() {
             </label>
           )}
           {mode === 'sign-in' && <div><button type="button" className="link" onClick={() => switchTo('forgot')}>Forgot your password?</button></div>}
+          {/* In a new tab, so the form stays filled in. */}
+          {joining && <p><small>For people aged 16 or over. Our <a href="/privacy" target="_blank">privacy notice</a> says what we keep and who sees it.</small></p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" className="primary" disabled={busy}><Icon name={joining ? 'plus' : 'next'} />{joining ? 'Create account' : forgot ? 'Send link' : 'Sign in'}</button>
           <p>
@@ -160,7 +162,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Vocabulary</span> Builder</p>
+        <p className="brand"><span className="marked">Stay</span>words</p>
         <h1>Choose a new password</h1>
       </header>
       <form className="panel" onSubmit={submit}>

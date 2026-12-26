@@ -346,11 +346,56 @@ export type Database = {
           },
         ]
       }
+      own_words: {
+        Row: {
+          added_at: string
+          synset_id: string
+          user_id: string
+          word_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          synset_id: string
+          user_id?: string
+          word_id: string
+        }
+        Update: {
+          added_at?: string
+          synset_id?: string
+          user_id?: string
+          word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "own_words_synset_id_fkey"
+            columns: ["synset_id"]
+            isOneToOne: false
+            referencedRelation: "synsets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "own_words_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "own_words_word_id_fkey"
+            columns: ["word_id"]
+            isOneToOne: false
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
           id: string
           is_teacher: boolean
+          level: number | null
           name: string
         }
         ComputedFields: never
@@ -358,12 +403,14 @@ export type Database = {
           created_at?: string
           id: string
           is_teacher?: boolean
+          level?: number | null
           name: string
         }
         Update: {
           created_at?: string
           id?: string
           is_teacher?: boolean
+          level?: number | null
           name?: string
         }
         Relationships: []
@@ -604,10 +651,13 @@ export type Database = {
       my_rewards: { Args: { timezone: string }; Returns: Json }
       my_words: { Args: Record<PropertyKey, never>; Returns: Json }
       open_round: { Args: { person: string; round: string }; Returns: Json }
+      placement_words: { Args: Record<PropertyKey, never>; Returns: Json }
+      practice_level: { Args: { person: string }; Returns: number }
       practice_queue: { Args: { person: string }; Returns: Json }
       practice_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       random_words: { Args: { wishes: Json }; Returns: Json }
       related_words: { Args: { lemmas: string[] }; Returns: Json }
+      remove_own_word: { Args: { synset_id: string; word_id: string }; Returns: undefined }
       round_answers: { Args: { person: string; round: string }; Returns: Json }
       save_answer: {
         Args: {
@@ -627,6 +677,10 @@ export type Database = {
         Args: { card: Json; person: string; word: Json }
         Returns: undefined
       }
+      save_placement: {
+        Args: { card: Json; known: string[]; level: number; person: string }
+        Returns: undefined
+      }
       search_words: {
         Args: { query: string }
         Returns: {
@@ -637,6 +691,7 @@ export type Database = {
           pos: string
         }[]
       }
+      suggest_words: { Args: { amount: number; from_level: number; person: string }; Returns: Json }
       word_details: { Args: { word_id: string }; Returns: Json }
       word_facts: { Args: { refs: Json }; Returns: Json }
     }

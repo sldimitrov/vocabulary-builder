@@ -2,8 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
 import { monthOf } from './lib/dates.ts'
-import { useGroups, useMyWords, useProfile, useRename, useRewards, useSetTeacher } from './lib/queries.ts'
+import { usePracticeSummary } from './lib/practice.ts'
+import { useGroups, useMyWords, useProfile, useRename, useRewards, useSetLevel, useSetTeacher } from './lib/queries.ts'
 import { supabase } from './lib/supabase.ts'
+import { LEVELS } from './lib/words.ts'
 import { RankBar } from './Rewards.tsx'
 import { RoleChoice } from './RoleChoice.tsx'
 import { Dots, Failed, Loader } from './Status.tsx'
@@ -28,6 +30,7 @@ export function Profile({ userId }: { userId: string }) {
       <Rank userId={userId} />
       <MyGroups userId={userId} />
       <Rename userId={userId} name={name} />
+      <Level userId={userId} isTeacher={isTeacher} />
       <Role userId={userId} isTeacher={isTeacher} />
       <section className="panel" aria-labelledby="account-title">
         <h2 id="account-title">Account</h2>
@@ -38,8 +41,9 @@ export function Profile({ userId }: { userId: string }) {
         </div>
         <div className="note">
           <h3><Icon name="bin" />Deleting your account</h3>
-          <p>You’ll be able to delete your account here, along with your words, answers and scores. That isn’t ready yet.</p>
+          <p>You can’t do this here yet. Until then, <Link to="/privacy" hash="contact">ask us</Link>, and we’ll delete your account, answers and scores.</p>
         </div>
+        <p><small><Link to="/privacy">Privacy notice</Link> · <Link to="/credits">Credits and licences</Link></small></p>
       </section>
     </main>
   )
@@ -53,7 +57,7 @@ function Numbers({ userId }: { userId: string }) {
   return (
     <section aria-label="Your words" className="numbers">
       <Link to="/my-words" search={{ show: 'known' }}><Icon name="check" size={24} /><strong>{known}</strong>known</Link>
-      <Link to="/my-words" search={{ show: 'learning' }}><Icon name="repeat" size={24} /><strong>{words.data.length - known}</strong>learning</Link>
+      <Link to="/my-words" search={{ show: 'learning' }}><Icon name="repeat" size={24} /><strong>{words.data.filter((w) => w.started && !w.known).length}</strong>learning</Link>
     </section>
   )
 }
@@ -86,6 +90,31 @@ function MyGroups({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+function Level({ userId, isTeacher }: { userId: string; isTeacher: boolean }) {
+  const summary = usePracticeSummary(userId)
+  const save = useSetLevel(userId)
+  // Someone who teaches only needs one if they started learning too.
+  if (!summary.data || (isTeacher && !summary.data.level)) return null
+  return (
+    <section className="panel" aria-labelledby="level-title">
+      <h2 id="level-title">Your level</h2>
+      <label>
+        Level
+        <select value={(save.isPending ? save.variables : summary.data.level) ?? ''} onChange={(e) => save.mutate(Number(e.target.value))}>
+          {!summary.data.level && <option value="" disabled>Not set</option>}
+          {LEVELS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
+        </select>
+        <small>Decides which new words and games you get. Only you see it.</small>
+      </label>
+      {save.isError && <p className="error" role="alert">We couldn’t save that. Try again.</p>}
+      <div className="buttons">
+        <Link to="/placement" className="button"><Icon name="target" />Find my level</Link>
+        <span role="status">{save.isSuccess && 'Saved'}</span>
+      </div>
     </section>
   )
 }

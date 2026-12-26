@@ -47,7 +47,7 @@ export function Dictionary({ query, onSearch }: { query: string; onSearch: (quer
       <p className="credits">
         Words from <a href="https://en-word.net/">Open English WordNet</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
         based on Princeton WordNet. Levels are estimated from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a>{' '}
-        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). We changed some entries.
+        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). We changed some entries. <Link to="/credits">All credits and licences</Link>
       </p>
     </main>
   )

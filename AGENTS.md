@@ -1,4 +1,4 @@
-# Vocabulary Builder
+# Staywords
 
 Teachers give their group words, students practise them between lessons. React in `frontend/`, Supabase as the backend, SQL in `supabase/`.
 `experiment/` is the finished first version, for solo learners: a **reference to read and copy from**. New work goes outside it.

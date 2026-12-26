@@ -3,7 +3,8 @@ import { Groups } from './Groups.tsx'
 import { Icon } from './Icon.tsx'
 import { usePracticeSummary } from './lib/practice.ts'
 import { useGroups, useProfile, useRewards } from './lib/queries.ts'
-import { wordCount } from './lib/words.ts'
+import { levelName, wordCount } from './lib/words.ts'
+import { OwnPractice } from './OwnWords.tsx'
 import { Progress } from './Rewards.tsx'
 import { Failed, Loader } from './Status.tsx'
 
@@ -18,13 +19,15 @@ export function Home({ userId }: { userId: string }) {
   const isTeacher = profile.data?.isTeacher ?? false
   // Someone who only teaches comes for their groups. They don't need practice or quests, unless they play too.
   const onlyTeaches = isTeacher && !!groups.data?.every((g) => g.teaching) && rewards?.xp === 0
-  // Joining or creating the first group is what a new account needs most.
-  const groupsFirst = onlyTeaches || groups.data?.length === 0
+  const hasTeacher = !!groups.data?.some((g) => !g.teaching)
+  // Joining or creating the first group is what a new account needs most, until they start learning alone.
+  const alone = !!summary.data && (summary.data.level !== null || summary.data.due + summary.data.fresh > 0)
+  const groupsFirst = onlyTeaches || (groups.data?.length === 0 && !alone)
   return (
     <main className="home">
       <h1>{profile.data ? `Hello, ${profile.data.name}` : 'Hello'}</h1>
       {groupsFirst && <Groups userId={userId} isTeacher={isTeacher} />}
-      {!onlyTeaches && <Today userId={userId} />}
+      {!onlyTeaches && <Today userId={userId} hasTeacher={hasTeacher} />}
       {rewards && !onlyTeaches && <Progress rewards={rewards} />}
       {isError && <Failed retry={refetch}>We couldn’t load your progress.</Failed>}
       <Games userId={userId} />
@@ -33,11 +36,37 @@ export function Home({ userId }: { userId: string }) {
   )
 }
 
-function Today({ userId }: { userId: string }) {
+function Today({ userId, hasTeacher }: { userId: string; hasTeacher: boolean }) {
   const summary = usePracticeSummary(userId)
   if (!summary.data) return <Failed retry={() => summary.refetch()}>We couldn’t load your practice.</Failed>
 
-  const { due, fresh } = summary.data
+  const { own, level } = summary.data
+  if (!hasTeacher) return <Alone own={own} level={level} />
+  return (
+    <>
+      <FromTeacher due={summary.data.due - own.due} fresh={summary.data.fresh - own.fresh} />
+      <OwnPractice summary={summary.data} />
+    </>
+  )
+}
+
+/** Without a teacher, their own words are the main thing. */
+function Alone({ own, level }: { own: { due: number; fresh: number }; level: number | null }) {
+  if (own.due + own.fresh > 0) return <ToPractise {...own} words="own" />
+  return (
+    <section className="today" aria-labelledby="today-title">
+      <div>
+        <h2 id="today-title">{level ? 'Learn 5 new words' : 'Learn on your own'}</h2>
+        <p>{level ? `They’re at about ${levelName(level)}. You can also add words you like from the dictionary.` : 'Tap the words you know, and we’ll pick new ones at your level. It takes a minute.'}</p>
+      </div>
+      {level
+        ? <Link to="/practice" search={{ words: 'own' }} className="button go"><Icon name="play" />Start practice</Link>
+        : <Link to="/placement" className="button go"><Icon name="target" />Find my level</Link>}
+    </section>
+  )
+}
+
+function FromTeacher({ due, fresh }: { due: number; fresh: number }) {
   if (due + fresh === 0) {
     return (
       <section className="today done" aria-labelledby="today-title">
@@ -49,6 +78,10 @@ function Today({ userId }: { userId: string }) {
       </section>
     )
   }
+  return <ToPractise due={due} fresh={fresh} />
+}
+
+function ToPractise({ due, fresh, words }: { due: number; fresh: number; words?: 'own' }) {
   return (
     <section className="today" aria-labelledby="today-title">
       <div>
@@ -59,7 +92,7 @@ function Today({ userId }: { userId: string }) {
           <li><Icon name="clock" />3 minutes</li>
         </ul>
       </div>
-      <Link to="/practice" className="button go"><Icon name="play" />Start practice</Link>
+      <Link to="/practice" search={{ words }} className="button go"><Icon name="play" />Start practice</Link>
     </section>
   )
 }

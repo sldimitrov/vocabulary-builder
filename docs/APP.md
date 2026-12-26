@@ -1,4 +1,4 @@
-# Product guide
+# Staywords product guide
 
 What the app is, who can do what, and the rules of learning and play.
 How it's built is in [PLAN.md](PLAN.md). The order of work is in [ROADMAP.md](ROADMAP.md).
@@ -23,6 +23,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 | **Join code** | Eight characters, shown as `ABCD-2345`, that let someone join a group as a student |
 | **List** | Words a teacher gives a group, with or without a date |
 | **Card** | One word in one person's practice, with when it's due |
+| **Own word** | A dictionary word someone practises that's on none of their groups' lists: one they picked, one we suggested, or one left from an old list. A *group's* own words are something else: the teacher's additions to the dictionary |
 | **Known** | A card whose gap between reviews has reached 21 days |
 | **Ready** | Right in two kinds of question on two different days, with no mistake since. A group's own words also count as ready when they were typed right on two different days, because without a translation they can only be typed |
 
@@ -43,7 +44,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 | Create, change and delete lists | Yes | No | No |
 | See a student's progress | On listed words, plus days practised | Only their own | No |
 
-A student's **own words stay private** from the teacher, and students are told what the teacher can see when they join and on the group's page.
+A student's **own words and level stay private** from the teacher, and students are told what the teacher can see when they join and on the group's page.
 
 Someone who leaves or is removed keeps their account. They stop getting the group's words, and the teacher stops seeing their progress. Joining again brings both back.
 
@@ -70,16 +71,21 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 
 ## Practice
 
-- **One queue** holds the words on the lists of every group the person learns in, and *(not built)* their own words. Words with the nearest date come first.
+- **Group words and own words are practised apart.** The main button on Home practises the words on the lists of every group the person learns in, nearest date first. Own words have a button of their own, on My words and smaller on Home. Without a teacher, own words are the main practice.
+- **A word that's both** is learned once and counts as the group's. The teacher then sees every answer on it, also the ones from before it was listed, and students are told so.
+- **Own words** are picked in the dictionary, in one meaning. When there are fewer than five new ones, practice adds words from the person's level, but only while the words that are due leave room. Removing an own word forgets its progress. Typing in words that aren't in the dictionary isn't possible yet.
 - A session takes about **3 minutes**: up to 5 new words, shown first and then asked in two ways, and words that are due, up to 15 questions together.
 - Words stay in the queue after a list's date and keep coming back. A group's own words stop when the person leaves the group.
 - **Every answer is recorded:** person, word, question type, right or wrong, and when. Statistics and regular mistakes depend on it.
 - **Typed answers** are filled in letter by letter: the first letter is given, with a box for each of the others.
-- **My words** shows a person every word they've practised, split into learning and known. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
+- **Right and wrong answers have a short sound**, in practice and every game. The button at the top right turns sounds off, and the device remembers it.
+- **My words** shows a person every word they've practised or picked, split into learning, known and new, and marks those from a group. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
 
 ## Profile
 
-Name (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It tells people that deleting their account isn't possible yet; replace that note when it is.
+Name and level (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
+
+**The privacy notice** (`frontend/src/Legal.tsx`) says what's stored, who sees it and which companies help. Update it in the same change as anything that alters one of those.
 
 ## Learning and game rules
 
@@ -90,16 +96,18 @@ These start out **identical to the experiment**. For what's built, `supabase/fun
 | When a word comes back | Right: after 1 day, 3 days, then about 2.3 times longer. Wrong: after 10 minutes. Answering early changes nothing | `supabase/functions/practice/schedule.ts` |
 | Questions | Meaning, word from definition, synonym, opposite, fill the gap, spelling. A teacher's translations are asked as meaning and word. Wrong options never relate to the right answer | `supabase/functions/practice/questions.ts`. Translating dictionary words *(not built)*: `experiment/server/questions.ts` |
 | Lessons | 5 new words, two questions each. A miss comes back once at the end | `supabase/functions/practice/practice.ts`, `frontend/src/Play.tsx` |
-| Placement and level *(not built)* | Tap known words out of 48, which sets a level that decides the new words offered | `experiment/web/src/placement.tsx` |
+| Placement and level | Tap known words out of 48. The level is the first one with less than 70% known, and decides the new words offered. Words tapped as known are saved as known. Optional, and can be done again | `placementLevel` in `supabase/functions/practice/rules.ts` |
 | Games | Synonym Sprint, Match, Spelling | `supabase/functions/practice/rules.ts` and `practice.ts` |
 | XP, ranks, quests, stamps | 10 XP per right answer, 15 for spelling, 30 per quest and 60 more for all three; 11 ranks; 3 quests a day; 14 stamps, most in four materials | `frontend/src/lib/rewards.ts` |
 | Streak | Days in a row with practice or a game, in the person's own timezone | `frontend/src/lib/rewards.ts` |
 
-Until there's a placement, games pick words around the average level of the person's listed words, or A2 without any. Playing never adds a word to someone's practice.
+Games pick words around the person's level. Without one, they use the average level of the words in their practice, or A2. Playing never adds a word to someone's practice.
 
 **What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress. In rewards: the daily goal is 100 XP for everyone, the quest "Learn 5 new words" is left out because new words depend on the teacher, and in Match only the first try at a pair counts. Someone who only teaches, and hasn't played, sees their groups first on Home, without practice or rewards.
 
-## Look and tone
+## Name, look and tone
+
+**Staywords**, at [staywords.app](https://staywords.app). The promise: the words from your lesson stay with you. Written as one word with a capital S. In the logo "Stay" is marked in yellow; the icon is a serif "s" on a marker stroke, on blue.
 
 Same as the experiment: a printed dictionary worked over with stationery. The yellow marker highlights words, blue is for actions, red is for mistakes. Plain, friendly sentences.
 Vocabulary is set in the serif font and everything the app says in the sans. Buttons and places in the app carry an icon next to the word, so people who read little English can find their way.

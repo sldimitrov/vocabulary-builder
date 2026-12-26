@@ -1,4 +1,4 @@
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
+export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']
 const POS: Record<string, string> = { n: 'noun', v: 'verb', a: 'adjective', r: 'adverb' }
 
 /** Levels are estimated from how common a word is, not taken from an official list. */

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isRight, type Kind, type Question, type Result } from '../../supabase/functions/practice/rules.ts'
 import { posName } from './lib/words.ts'
 import { useOptionKeys, type Finish } from './lib/play.ts'
+import { playAnswer, setSounds, soundsOn } from './lib/sound.ts'
 import { Icon } from './Icon.tsx'
 import { Speak } from './Speak.tsx'
 import { SpellBoxes } from './SpellBoxes.tsx'
@@ -17,12 +18,23 @@ export function Screen({ title, aside, failed = false, children }: { title: stri
       <header className="play-head">
         <Link to="/" className="leave" aria-label="Leave" title="Leave"><Icon name="cross" size={24} /></Link>
         <h1>{title}</h1>
-        <div className="play-aside">{aside}</div>
+        <div className="play-aside">{aside}<SoundSwitch /></div>
       </header>
       {failed && <p className="notice" role="status">Some of your answers weren’t saved. You can keep going.</p>}
       {children}
     </main>
   )
+}
+
+function SoundSwitch() {
+  const [on, setOn] = useState(soundsOn)
+  const change = () => {
+    setSounds(!on)
+    setOn(!on)
+    playAnswer(true) // lets them hear what they turned on
+  }
+  const label = on ? 'Turn sounds off' : 'Turn sounds on'
+  return <button type="button" className="sounds" aria-label={label} title={label} onClick={change}><Icon name={on ? 'sound' : 'mute'} size={22} /></button>
 }
 
 /** While a round is being fetched, or when that failed. */
@@ -135,6 +147,7 @@ export function Quiz({ title, asked, failed, onAnswer, onDone }: {
 
   const answer = (given: string) => {
     const right = isRight(current.question, given)
+    playAnswer(right)
     onAnswer(current.position, given)
     setRun(right ? run + 1 : 0)
     if (!right && at < asked.length) setQueue([...queue, current])

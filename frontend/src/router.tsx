@@ -5,9 +5,11 @@ import { StudentPage } from './GroupProgress.tsx'
 import { Home } from './Home.tsx'
 import { ImportPage } from './ImportPage.tsx'
 import { Layout } from './Layout.tsx'
+import { Credits, Privacy } from './Legal.tsx'
 import { ListPage } from './ListPage.tsx'
 import { Match } from './Match.tsx'
 import { MyWords, type WordFilter } from './MyWords.tsx'
+import { Placement } from './Placement.tsx'
 import { Practice } from './Practice.tsx'
 import { Profile } from './Profile.tsx'
 import { Stamps } from './Rewards.tsx'
@@ -120,7 +122,7 @@ const word = createRoute({
   getParentRoute: () => root,
   path: '/words/$wordId',
   component: function WordRoute() {
-    return <WordPage id={word.useParams().wordId} />
+    return <WordPage id={word.useParams().wordId} userId={word.useRouteContext().userId} />
   },
 })
 
@@ -129,7 +131,7 @@ const myWords = createRoute({
   path: '/my-words',
   validateSearch: ({ q, show, sort }: Record<string, unknown>): WordFilter => ({
     ...(q ? { q: String(q) } : {}),
-    ...(show === 'learning' || show === 'known' ? { show } : {}),
+    ...(show === 'learning' || show === 'known' || show === 'waiting' ? { show } : {}),
     ...(sort === 'new' ? { sort } : {}),
   }),
   component: function MyWordsRoute() {
@@ -154,12 +156,31 @@ const stamps = createRoute({
   },
 })
 
-const practice = createRoute({ getParentRoute: () => root, path: '/practice', component: Practice })
+const privacy = createRoute({ getParentRoute: () => root, path: '/privacy', component: Privacy })
+const credits = createRoute({ getParentRoute: () => root, path: '/credits', component: Credits })
+const practice = createRoute({
+  getParentRoute: () => root,
+  path: '/practice',
+  // The group's words, unless the address asks for their own.
+  validateSearch: ({ words }: Record<string, unknown>): { words?: 'own' } => (words === 'own' ? { words } : {}),
+  component: function PracticeRoute() {
+    const words = practice.useSearch().words ?? 'group'
+    return <Practice key={words} words={words} />
+  },
+})
+const placement = createRoute({
+  getParentRoute: () => root,
+  path: '/placement',
+  component: function PlacementRoute() {
+    const navigate = placement.useNavigate()
+    return <Placement userId={placement.useRouteContext().userId} onDone={() => navigate({ to: '/', replace: true })} />
+  },
+})
 const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', component: Sprint })
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, privacy, credits, practice, placement, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })
