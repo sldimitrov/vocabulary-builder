@@ -350,17 +350,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_teacher: boolean
           name: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id: string
+          is_teacher?: boolean
           name: string
         }
         Update: {
           created_at?: string
           id?: string
+          is_teacher?: boolean
           name?: string
         }
         Relationships: []
@@ -596,6 +599,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      my_rewards: { Args: { timezone: string }; Returns: Json }
       my_words: { Args: Record<PropertyKey, never>; Returns: Json }
       open_round: { Args: { person: string; round: string }; Returns: Json }
       practice_queue: { Args: { person: string }; Returns: Json }

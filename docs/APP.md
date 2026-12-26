@@ -17,7 +17,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 
 | Term | Meaning |
 | --- | --- |
-| **Person** | One account. There are no separate teacher and student accounts |
+| **Person** | One account, which says whether they're a student or a teacher. They pick at sign-up and can switch in their profile. Only teachers can create groups |
 | **Group** | A teacher and their students. A one-to-one student is a group of one |
 | **Teacher**, **student** | A person's role *in one group*. The same person can teach one group and learn in another |
 | **Join code** | Eight characters, shown as `ABCD-2345`, that let someone join a group as a student |
@@ -27,9 +27,9 @@ A free tool that gets students to **practise between lessons**, using their own 
 
 ## Users, groups and access
 
-**Accounts.** Sign up with a name, email and password. The name is visible to your teachers and students; the email is visible to nobody.
+**Accounts.** Sign up with a name, email and password, as a student or a teacher. The name is visible to your teachers and students; the email is visible to nobody. A new account is confirmed through a link sent by email, and a forgotten password is replaced the same way, which signs the person out everywhere else.
 
-**Groups.** Anyone can create a group, which makes them its teacher. Everyone else joins with the code, as a student.
+**Groups.** A teacher creates a group and teaches it. Everyone else joins with the code, as a student. Teachers can also join someone else's group to learn, and switching to student keeps the groups they already teach.
 
 | | Teacher of the group | Student in the group | Anyone else |
 | --- | --- | --- | --- |
@@ -79,12 +79,12 @@ These start out **identical to the experiment**. For what's built, `supabase/fun
 | Lessons | 5 new words, two questions each. A miss comes back once at the end | `supabase/functions/practice/practice.ts`, `frontend/src/Play.tsx` |
 | Placement and level *(not built)* | Tap known words out of 48, which sets a level that decides the new words offered | `experiment/web/src/placement.tsx` |
 | Games | Synonym Sprint, Match, Spelling | `supabase/functions/practice/rules.ts` and `practice.ts` |
-| XP, ranks, quests, stamps *(not built)* | 10 XP per right answer, 15 for spelling; 11 ranks; 3 quests a day; 14 stamps | `experiment/server/rewards.ts` |
-| Streak *(not built)* | Days in a row with practice, in the person's own timezone | `experiment/server/progress.ts` |
+| XP, ranks, quests, stamps | 10 XP per right answer, 15 for spelling, 30 per quest and 60 more for all three; 11 ranks; 3 quests a day; 14 stamps, most in four materials | `frontend/src/lib/rewards.ts` |
+| Streak | Days in a row with practice or a game, in the person's own timezone | `frontend/src/lib/rewards.ts` |
 
 Until there's a placement, games pick words around the average level of the person's listed words, or A2 without any. Playing never adds a word to someone's practice.
 
-**What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress.
+**What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress. In rewards: the daily goal is 100 XP for everyone, the quest "Learn 5 new words" is left out because new words depend on the teacher, and in Match only the first try at a pair counts. Someone who only teaches, and hasn't played, sees their groups first on Home, without practice or rewards.
 
 ## Look and tone
 

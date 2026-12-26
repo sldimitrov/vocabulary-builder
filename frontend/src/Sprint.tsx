@@ -78,7 +78,7 @@ function SprintRound({ round, again }: { round: Round; again: () => void }) {
 
   if (over) {
     return (
-      <Finished title={TITLE} finish={finish} failed={save.failed} missed={missed} again={{ label: 'Play again', run: again }}>
+      <Finished title={TITLE} finish={finish} save={save} missed={missed} again={{ label: 'Play again', run: again }}>
         {(result) => <Score result={result} detail={`${result.correct} right, ${result.total - result.correct} missed.`} />}
       </Finished>
     )

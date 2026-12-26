@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { byUrgency } from './dates.ts'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { byUrgency, today } from './dates.ts'
+import { rewardsFrom, type Activity } from './rewards.ts'
 import { supabase } from './supabase.ts'
 
 export type Group = {
@@ -45,10 +46,10 @@ export function useProfile(userId: string) {
     queryKey: ['profile', userId],
     queryFn: async () => {
       const [{ data }, { data: { session } }] = await Promise.all([
-        supabase.from('profiles').select('name, created_at').eq('id', userId).single().throwOnError(),
+        supabase.from('profiles').select('name, is_teacher, created_at').eq('id', userId).single().throwOnError(),
         supabase.auth.getSession(),
       ])
-      return { name: data.name, since: data.created_at, email: session?.user.email ?? '' }
+      return { name: data.name, isTeacher: data.is_teacher, since: data.created_at, email: session?.user.email ?? '' }
     },
   })
 }
@@ -58,6 +59,14 @@ export function useRename(userId: string) {
   return useMutation({
     mutationFn: async (name: string) => supabase.from('profiles').update({ name }).eq('id', userId).throwOnError(),
     onSuccess: () => Promise.all(['profile', 'groups'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
+export function useSetTeacher(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (isTeacher: boolean) => supabase.from('profiles').update({ is_teacher: isTeacher }).eq('id', userId).throwOnError(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
   })
 }
 
@@ -85,6 +94,22 @@ export function useMyWords(userId: string) {
       return data as MyWord[]
     },
   })
+}
+
+/** What was practised each day. `rewardsFrom` turns it into XP, quests and stamps. */
+export const activityQuery = (userId: string) => queryOptions({
+  queryKey: ['rewards', userId],
+  retry: 1, // Home waits for it, and works without
+  queryFn: async () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+    const { data } = await supabase.rpc('my_rewards', { timezone: timeZone ?? 'UTC' }).throwOnError()
+    return data as Activity
+  },
+})
+
+export function useRewards(userId: string) {
+  const { data, isPending, isError, refetch } = useQuery(activityQuery(userId))
+  return { rewards: data && rewardsFrom(data, userId, today()), isPending, isError: isError && !data, refetch }
 }
 
 export function useGroups(userId: string) {

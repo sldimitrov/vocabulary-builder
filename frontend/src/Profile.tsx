@@ -2,8 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
 import { monthOf } from './lib/dates.ts'
-import { useGroups, useMyWords, useProfile, useRename } from './lib/queries.ts'
+import { useGroups, useMyWords, useProfile, useRename, useRewards, useSetTeacher } from './lib/queries.ts'
 import { supabase } from './lib/supabase.ts'
+import { RankBar } from './Rewards.tsx'
+import { RoleChoice } from './RoleChoice.tsx'
 import { Dots, Failed, Loader } from './Status.tsx'
 
 export function Profile({ userId }: { userId: string }) {
@@ -12,19 +14,21 @@ export function Profile({ userId }: { userId: string }) {
   if (profile.isPending) return <main><Loader /></main>
   if (profile.isError) return <main><Failed retry={() => profile.refetch()}>We couldn’t load your profile.</Failed></main>
 
-  const { name, email, since } = profile.data
+  const { name, isTeacher, email, since } = profile.data
   return (
     <main className="stack profile">
       <header className="who">
         <span className="avatar" aria-hidden="true">{[...name][0]?.toUpperCase()}</span>
         <div>
           <h1>{name}</h1>
-          <p>Learning here since {monthOf(since)}</p>
+          <p>{isTeacher ? 'Teaching' : 'Learning'} here since {monthOf(since)}</p>
         </div>
       </header>
       <Numbers userId={userId} />
+      <Rank userId={userId} />
       <MyGroups userId={userId} />
       <Rename userId={userId} name={name} />
+      <Role userId={userId} isTeacher={isTeacher} />
       <section className="panel" aria-labelledby="account-title">
         <h2 id="account-title">Account</h2>
         <p>You sign in as <strong>{email}</strong>. Nobody else in the app can see this address.</p>
@@ -54,6 +58,17 @@ function Numbers({ userId }: { userId: string }) {
   )
 }
 
+function Rank({ userId }: { userId: string }) {
+  const { rewards } = useRewards(userId)
+  if (!rewards) return null
+  return (
+    <section className="panel" aria-label="Your rank">
+      <RankBar rewards={rewards} />
+      <div><Link to="/stamps" className="button"><Icon name="stamp" />Your stamps</Link></div>
+    </section>
+  )
+}
+
 function MyGroups({ userId }: { userId: string }) {
   const groups = useGroups(userId)
   if (!groups.data?.length) return null
@@ -71,6 +86,18 @@ function MyGroups({ userId }: { userId: string }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+function Role({ userId, isTeacher }: { userId: string; isTeacher: boolean }) {
+  const save = useSetTeacher(userId)
+  return (
+    <section className="panel" aria-label="Student or teacher">
+      <RoleChoice legend="Student or teacher" isTeacher={save.isPending ? save.variables : isTeacher} onChange={(next) => save.mutate(next)} />
+      <p><small>Teachers can create groups. Changing this keeps the groups you’re already in.</small></p>
+      {save.isError && <p className="error" role="alert">We couldn’t save that. Try again.</p>}
+      <span role="status" hidden={!save.isSuccess}>{save.isSuccess && 'Saved'}</span>
     </section>
   )
 }

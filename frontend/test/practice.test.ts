@@ -22,7 +22,7 @@ const cards = async () =>
     where c.user_id = '${sam}' order by 1`)).rows
 
 before(async () => {
-  for (const [name, id] of [['Tina', tina], ['Sam', sam], ['Eva', eva]]) await db.query('insert into auth.users values ($1, $2)', [id, { name }])
+  for (const [name, id] of [['Tina', tina], ['Sam', sam], ['Eva', eva]]) await db.query('insert into auth.users values ($1, $2)', [id, { name, is_teacher: id === tina }])
   // Fifteen unrelated pairs of synonyms, plus plenty of words for wrong options. Digits keep them from looking like spelling variants.
   const names = Array.from({ length: 60 }, (_, i) => String.fromCharCode(97 + (i % 26), 97 + ((i * 7) % 26), 97 + ((i * 11) % 26)) + i * 7919)
   for (const [i, name] of names.entries()) {

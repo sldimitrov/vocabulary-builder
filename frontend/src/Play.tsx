@@ -7,6 +7,8 @@ import { useOptionKeys, type Finish } from './lib/play.ts'
 import { Icon } from './Icon.tsx'
 import { Speak } from './Speak.tsx'
 import { SpellBoxes } from './SpellBoxes.tsx'
+import type { useSaveRound } from './lib/practice.ts'
+import { EarnedPanel } from './Rewards.tsx'
 import { Dots, Failed, Loader } from './Status.tsx'
 
 export function Screen({ title, aside, failed = false, children }: { title: string; aside?: ReactNode; failed?: boolean; children: ReactNode }) {
@@ -48,23 +50,24 @@ export function Meter({ part, className = '' }: { part: number; className?: stri
 
 export type Missed = { wordId: string | null; term: string; answer: string }
 
-export function Finished({ title, finish, failed, again, missed = [], children }: {
+export function Finished({ title, finish, save, again, missed = [], children }: {
   title: string
   finish: Finish
-  failed: boolean
+  save: Pick<ReturnType<typeof useSaveRound>, 'failed' | 'earned'>
   again: { label: string; run: () => void }
   missed?: Missed[]
   children: (result: Result) => ReactNode
 }) {
   const { result } = finish
   return (
-    <Screen title={title} failed={failed}>
+    <Screen title={title} failed={save.failed}>
       <div className="finish">
         {!result && !finish.failed && <Dots label="Saving your round" />}
         {finish.failed && (
           <Failed retry={finish.retry}>We couldn’t save this round.</Failed>
         )}
         {result && <div role="status">{children(result)}</div>}
+        {save.earned && save.earned.earned.xp > 0 && <EarnedPanel {...save.earned} />}
         <div className="buttons">
           <button type="button" className="primary" onClick={again.run}><Icon name="repeat" />{again.label}</button>
           <Link to="/" className="button"><Icon name="home" />Back to home</Link>

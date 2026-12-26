@@ -41,7 +41,7 @@ function PracticeRound({ round, again }: { round: Round; again: () => void }) {
 
   if (done) {
     return (
-      <Finished title="Practice" finish={finish} failed={save.failed} again={{ label: 'Practise more', run: again }}>
+      <Finished title="Practice" finish={finish} save={save} again={{ label: 'Practise more', run: again }}>
         {({ correct, total }) => total === 0 ? (
           <>
             <h2>You knew all of those</h2>

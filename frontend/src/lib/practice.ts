@@ -1,7 +1,11 @@
 // Playing rounds. The practice function on the server picks the words, checks the answers and keeps the score.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { rootRouteId, useRouteContext } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import type { Mode, Request, Result, Round, WordRef } from '../../../supabase/functions/practice/rules.ts'
+import { today } from './dates.ts'
+import { activityQuery } from './queries.ts'
+import { earnedBetween, rewardsFrom, type Activity, type Earned, type Rewards } from './rewards.ts'
 import { supabase } from './supabase.ts'
 
 export type PracticeSummary = {
@@ -56,11 +60,24 @@ export function useRound(mode: Mode) {
 
 /**
  * Saves a round in the background, so play never waits. Answers go one at a time, in the order given.
- * `failed` turns true when something couldn't be saved.
+ * `failed` turns true when something couldn't be saved. `earned` is filled in a moment after the round is finished.
  */
 export function useSaveRound(round: string) {
   const client = useQueryClient()
+  const userId = useRouteContext({ from: rootRouteId, select: (context) => context.userId })
   const [failed, setFailed] = useState(false)
+  const [earned, setEarned] = useState<{ earned: Earned; rewards: Rewards } | null>(null)
+  // What they had when the round began, to see afterwards what it added.
+  const activity = useQuery(activityQuery(userId)).data
+  const [before, setBefore] = useState<Activity | undefined>(activity)
+  if (!before && activity) setBefore(activity)
+
+  const showEarned = async () => {
+    const after = await client.fetchQuery({ ...activityQuery(userId), staleTime: 0 })
+    if (!before) return
+    const [then, now] = [before, after].map((a) => rewardsFrom(a, userId, today()))
+    setEarned({ earned: earnedBetween(then, now), rewards: now })
+  }
   const line = useRef<Promise<unknown>>(Promise.resolve())
   const attempts = useRef(new Map<number, number>())
 
@@ -69,6 +86,7 @@ export function useSaveRound(round: string) {
   }
   return {
     failed,
+    earned,
     answer: (position: number, given: string) => {
       const attempt = attempts.current.get(position) ?? 0
       attempts.current.set(position, attempt + 1)
@@ -79,6 +97,7 @@ export function useSaveRound(round: string) {
       await line.current
       const result = (await persist({ action: 'finish', round })) as Result
       for (const key of ['practice-summary', 'my-words']) void client.invalidateQueries({ queryKey: [key] })
+      showEarned().catch(() => {}) // the round itself is saved, and Home shows the total
       return result
     },
   }

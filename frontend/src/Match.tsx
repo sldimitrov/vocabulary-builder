@@ -69,7 +69,7 @@ function MatchRound({ round, again }: { round: Round; again: () => void }) {
   if (over) {
     const words = pairs.filter((_, i) => missed.has(i)).map((p) => ({ wordId: p.word.wordId, term: p.prompt, answer: p.answer }))
     return (
-      <Finished title="Match" finish={finish} failed={save.failed} missed={words} again={{ label: 'Play again', run: again }}>
+      <Finished title="Match" finish={finish} save={save} missed={words} again={{ label: 'Play again', run: again }}>
         {(result) => <Score result={result} detail={`All matched in ${result.seconds} seconds with ${misses} ${misses === 1 ? 'miss' : 'misses'}.`} />}
       </Finished>
     )

@@ -25,7 +25,7 @@ const addWord = 'insert into list_items (list_id, group_id, word_id, synset_id) 
 const putCustom = 'insert into list_items (list_id, group_id, custom_word_id) values ($1, $2, $3)'
 
 before(async () => {
-  for (const [name, id] of Object.entries(people)) await db.query('insert into auth.users values ($1, $2)', [id, { name }])
+  for (const [name, id] of Object.entries(people)) await db.query('insert into auth.users values ($1, $2)', [id, { name, is_teacher: name === 'tina' || name === 'olga' }])
   await db.exec(`
     insert into synsets (id, pos, gloss) values ('s1', 'n', 'land beside water'), ('s2', 'n', 'a place that keeps money');
     insert into words values ('en:bank:n', 'en', 'bank', 'bank', 'n', 900, 1, true, 's1');
