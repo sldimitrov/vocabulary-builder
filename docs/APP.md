@@ -1,102 +1,99 @@
-# App guide
+# Product guide
 
-What the app does and the rules behind it. For setup, see the [README](../experiment/README.md). For what comes next, see the [roadmap](ROADMAP.md).
+What the app is, who can do what, and the rules of learning and play.
+How it's built is in [PLAN.md](PLAN.md). The order of work is in [ROADMAP.md](ROADMAP.md).
 
-## Screens
+## What it's for
 
-| Screen | Address | What happens |
+A free tool that gets students to **practise between lessons**, using their own teacher's words.
+
+- **First users:** one private tutor and 10–20 students aged 16 or over, from A2 to C1, who lack vocabulary.
+- **Language:** English only for now.
+- **Devices:** students on phones, teachers on laptops. Both in the browser.
+- **The core loop:** the teacher adds words → students practise → the teacher sees what to teach next.
+- People can also learn alone, without a teacher.
+
+## Words we use
+
+| Term | Meaning |
+| --- | --- |
+| **Person** | One account. There are no separate teacher and student accounts |
+| **Group** | A teacher and their students. A one-to-one student is a group of one |
+| **Teacher**, **student** | A person's role *in one group*. The same person can teach one group and learn in another |
+| **Join code** | Eight characters, shown as `ABCD-2345`, that let someone join a group as a student |
+| **List** | Words a teacher gives a group, with or without a date |
+| **Card** | One word in one person's practice, with when it's due |
+| **Known** | A card whose gap between reviews has reached 21 days |
+
+## Users, groups and access
+
+**Accounts.** Sign up with a name, email and password. The name is visible to your teachers and students; the email is visible to nobody.
+
+**Groups.** Anyone can create a group, which makes them its teacher. Everyone else joins with the code, as a student.
+
+| | Teacher of the group | Student in the group | Anyone else |
+| --- | --- | --- | --- |
+| See the group's name and join code | Yes | Yes | No |
+| See who teaches it | Yes | Yes | No |
+| See its students | Yes | Only themselves | No |
+| Rename it | Yes | No | No |
+| Remove a student | Yes | Only themselves (leaving) | No |
+| See its lists | Yes | Yes | No |
+| Create, change and delete lists | Yes | No | No |
+| See a student's progress *(not built)* | On listed words, plus days practised | Only their own | No |
+
+A student's **own words stay private** from the teacher, and students are told what the teacher can see when they join.
+
+Not possible yet: deleting a group, changing its code, or a teacher leaving it. A removed student can rejoin with the old code.
+
+## Lists
+
+- A list goes to the whole group, with a date to know it by, or without one.
+- Words come from our dictionary, where the teacher picks the right meaning. Teachers can also add their own words and phrases, with their own explanation. These belong to the group, so they can be used again in later lists.
+- Students see a list, and every change to it, right away. There are no drafts.
+- Deleting a list keeps the group's own words.
+- Custom entries are always typed, from the explanation or from a gap in the example, because we have no synonyms or safe wrong answers for them.
+- Everyone gets the same list. Someone who says they already know a word is asked about it less often.
+
+## Practice
+
+- **One queue** holds the words on the lists of every group the person learns in, and *(not built)* their own words. Words with the nearest date come first.
+- A session takes about **3 minutes**: up to 5 new words, shown first and then asked in two ways, and words that are due, up to 15 questions together.
+- Words stay in the queue after a list's date and keep coming back. A group's own words stop when the person leaves the group.
+- **Every answer is recorded:** person, word, question type, right or wrong, and when. Statistics and regular mistakes depend on it.
+- **Typed answers** are filled in letter by letter: the first letter is given, with a box for each of the others.
+- **My words** shows a person every word they've practised, split into learning and known. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
+
+## Profile
+
+Name (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It tells people that deleting their account isn't possible yet; replace that note when it is.
+
+## Learning and game rules
+
+These start out **identical to the experiment**. For what's built, `supabase/functions/practice/` now holds the exact rules. For the rest, copy the numbers from the experiment.
+
+| Rule | In short | Defined in |
 | --- | --- | --- |
-| Placement | `#/placement` | Tap the words you know out of 48. Sets your level and adds those words as known. |
-| Practice (home) | `#/` | Next step, rank, daily goal, quests, games, closest stamps |
-| Learn | `#/learn` | Meet 5 new words, then answer two questions on each |
-| Review | `#/review` | Up to 15 words that are due |
-| Synonym Sprint | `#/sprint` | 60 seconds. 10 points each, multiplier up to ×4, one step per 5 right in a row |
-| Match | `#/match` | Pair 6 words. 300 points, minus 3 per second and 15 per miss, never below 10 |
-| Spelling | `#/spelling` | 8 definitions, type the word. 10 points each |
-| My dictionary | `#/dictionary` | Search, filter, add, mark as known, remove |
-| Stamps | `#/badges` | The full collection |
-| Settings | `#/settings` | Languages, level, daily goal, account |
+| When a word comes back | Right: after 1 day, 3 days, then about 2.3 times longer. Wrong: after 10 minutes. Answering early changes nothing | `supabase/functions/practice/schedule.ts` |
+| Questions | Meaning, word from definition, synonym, opposite, fill the gap, translation, spelling. Wrong options never relate to the right answer | `supabase/functions/practice/questions.ts`. Translation *(not built)*: `experiment/server/questions.ts` |
+| Lessons | 5 new words, two questions each. A miss comes back once at the end | `supabase/functions/practice/practice.ts`, `frontend/src/Play.tsx` |
+| Placement and level *(not built)* | Tap known words out of 48, which sets a level that decides the new words offered | `experiment/web/src/placement.tsx` |
+| Games | Synonym Sprint, Match, Spelling | `supabase/functions/practice/rules.ts` and `practice.ts` |
+| XP, ranks, quests, stamps *(not built)* | 10 XP per right answer, 15 for spelling; 11 ranks; 3 quests a day; 14 stamps | `experiment/server/rewards.ts` |
+| Streak *(not built)* | Days in a row with practice, in the person's own timezone | `experiment/server/progress.ts` |
 
-In lessons, reviews and Spelling, a missed question comes back once at the end.
+Until there's a placement, games pick words around the average level of the person's listed words, or A2 without any. Playing never adds a word to someone's practice.
 
-## Rules
+**What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress.
 
-### When a word comes back (`server/srs.ts`)
+## Look and tone
 
-- Right when due: again after 1 day, then 3, then about 2.3 times longer each time, up to a year.
-- Wrong: again after 10 minutes, and later gaps grow more slowly.
-- Right before it's due: no change. Extra practice doesn't prove long-term memory.
-- A gap of 21 days or more makes the word **known**. The highlighter shows how close it is.
-- "I know this word" skips all that and checks once, 60 days later.
+Same as the experiment: a printed dictionary worked over with stationery. The yellow marker highlights words, blue is for actions, red is for mistakes. Plain, friendly sentences.
+Vocabulary is set in the serif font and everything the app says in the sans. Buttons and places in the app carry an icon next to the word, so people who read little English can find their way.
+`experiment/mock/teachers.html` is a clickable demo of the teacher's side. Use it for ideas; this guide wins where they differ.
 
-### Question types (`server/questions.ts`)
+## Not planned
 
-Meaning, word from definition, synonym, opposite, fill the gap (English only), translation, spelling.
-A type is skipped when the data can't support it. Wrong options never include a word related to the right one
-in any of its meanings.
-
-### Level
-
-The level decides which new words you're offered. Placement picks the first level where you know less than 70% of the words shown.
-It does not rise by itself; change it in Settings.
-
-### XP and rewards (`server/rewards.ts`)
-
-- 10 XP per right answer, 15 for spelling.
-- **Quests:** 3 a day, the same all day. 30 XP each, plus 60 for all three.
-- **Ranks:** 11, from Reader (0 XP) to Lexicographer (25,000 XP).
-- **Stamps:** 14. Twelve come in pencil, ink, marker and foil; two are secret.
-- **Streak:** days in a row with any XP or answers. Days follow the player's own timezone.
-- XP, streak, quests and stamps are shared by all languages. Dictionary, level and best scores are kept per language.
-
-## Data
-
-`data/lexicon.db` holds the words and can be rebuilt at any time with `npm run import`.
-
-| Table | Holds |
-| --- | --- |
-| `synsets` | One row per meaning: definition and examples |
-| `words` | One row per word and part of speech, with rank, level and whether to teach it. Ids look like `en:beautiful:a` |
-| `senses` | Which words carry which meanings, main one first |
-| `relations` | "Similar" and "opposite" links between meanings |
-
-`data/app.db` holds people's data. **It's the only file you can't recreate, so back it up.**
-
-| Table | Holds |
-| --- | --- |
-| `users`, `sessions` | Accounts. Passwords and session tokens are stored only as hashes |
-| `user_levels` | Level per language |
-| `cards` | Each person's words and when they're due |
-| `activity` | XP, answers and right answers per day |
-| `counters` | Per-day tallies behind quests and stamps |
-| `scores` | Best score and number of plays per game and language |
-| `achievements` | Stamps earned, as `stamp:tier` |
-
-Individual answers are **not** stored, only daily totals. See step 1 of the roadmap.
-
-## API
-
-JSON over `/api`, with a session cookie. Requests that change something must send `Content-Type: application/json`.
-The `X-Timezone` header sets the player's day.
-
-| Request | Purpose |
-| --- | --- |
-| `GET languages` | Languages available (no account needed) |
-| `POST register`, `login`, `logout`, `delete-account` | Accounts |
-| `GET me`, `PATCH me` | Profile and stats; change settings |
-| `GET placement`, `POST placement` | Level check |
-| `GET dictionary`, `search`, `word` | Own words, all words, one word in full |
-| `PUT card`, `DELETE card` | Add or update a word; remove it |
-| `GET learn`, `POST quiz`, `GET review` | New words, questions on them, due questions |
-| `GET games/sprint`, `games/match`, `games/spelling` | A round of a game |
-| `POST answer`, `finish`, `score` | Report an answer, a finished round, a game score |
-| `GET badges`, `POST settle` | The stamp collection; pay out anything already earned |
-
-Actions that can earn something reply with `{ xp, unlocked, rankUp, quests }`, which the client uses to celebrate.
-
-## Known limits
-
-- The browser reports whether an answer was right, so scores can be faked. Fine alone, not for leaderboards.
-- No password reset, because there is no email.
-- Some WordNet definitions are dated or put an unusual meaning first.
-- Untested: the sound of the pronunciation button, which depends on the voices installed on the device.
+- **Rankings inside a group.** With A2 and C1 together, the same people would always be last.
+- **Lives, or limits on practice.** They stop people from learning.
+- **Accounts for under-16s.** A version for kids is an idea for much later.

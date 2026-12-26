@@ -1,5 +1,6 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { byUrgency } from './dates.ts'
 import { supabase } from './supabase.ts'
 
 export type Group = {
@@ -12,12 +13,76 @@ export type Group = {
   students: { id: string; name: string }[]
 }
 
+export type WordHit = { id: string; lemma: string; pos: string; level: number | null; gloss: string }
+export type WordLink = { id: string; lemma: string }
+/** What the word_details function in the database returns. */
+export type WordDetails = {
+  id: string
+  lemma: string
+  pos: string
+  level: number | null
+  /** How many rarer meanings were left out. */
+  moreSenses: number
+  senses: { id: string; gloss: string; examples: string[]; synonyms: WordLink[]; similar: WordLink[]; antonyms: WordLink[] }[]
+}
+
+/** One word on a list: from the dictionary (wordId and synsetId) or the teacher's own (customWordId). */
+export type ListItem = {
+  id: number
+  wordId: string | null
+  synsetId: string | null
+  customWordId: string | null
+  term: string
+  pos: string | null
+  meaning: string
+  examples: string[]
+}
+export type WordList = { id: string; groupId: string; title: string; dueOn: string | null; items: ListItem[] }
+export type OwnWord = { term: string; explanation: string; example: string | null }
+
 export function useProfile(userId: string) {
   return useQuery({
     queryKey: ['profile', userId],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('name').eq('id', userId).single().throwOnError()
-      return data
+      const [{ data }, { data: { session } }] = await Promise.all([
+        supabase.from('profiles').select('name, created_at').eq('id', userId).single().throwOnError(),
+        supabase.auth.getSession(),
+      ])
+      return { name: data.name, since: data.created_at, email: session?.user.email ?? '' }
+    },
+  })
+}
+
+export function useRename(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => supabase.from('profiles').update({ name }).eq('id', userId).throwOnError(),
+    onSuccess: () => Promise.all(['profile', 'groups'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
+/** A word they have practised. What the my_words function in the database returns, from A to Z. */
+export type MyWord = {
+  id: number
+  /** Null for a teacher's own word. */
+  wordId: string | null
+  term: string
+  pos: string | null
+  level: number | null
+  meaning: string
+  known: boolean
+  /** How long it now stays away between reviews. */
+  days: number
+  dueAt: string
+  addedAt: string
+}
+
+export function useMyWords(userId: string) {
+  return useQuery({
+    queryKey: ['my-words', userId],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('my_words').throwOnError()
+      return data as MyWord[]
     },
   })
 }
@@ -69,5 +134,149 @@ export function useJoinGroup() {
       return data
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['groups'] }),
+  })
+}
+
+// Lists -----------------------------------------------------------------------------------------
+
+export function useLists(groupId: string) {
+  return useQuery({
+    queryKey: ['lists', groupId],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('lists')
+        .select('id, title, due_on, list_items (id)')
+        .eq('group_id', groupId)
+        .order('created_at', { ascending: false })
+        .throwOnError()
+      return data
+        .map((list) => ({ id: list.id, title: list.title, dueOn: list.due_on, words: list.list_items.length }))
+        .sort((a, b) => byUrgency(a, b))
+    },
+  })
+}
+
+/** Null when the list doesn't exist, or isn't for you. */
+export function useList(id: string) {
+  return useQuery({
+    queryKey: ['list', id],
+    queryFn: async (): Promise<WordList | null> => {
+      const { data } = await supabase
+        .from('lists')
+        .select(`id, group_id, title, due_on, list_items (
+          id, word_id, synset_id, custom_word_id,
+          words (lemma, pos), synsets (gloss, examples), custom_words (term, explanation, example)
+        )`)
+        .eq('id', id)
+        .order('id', { referencedTable: 'list_items' })
+        .maybeSingle()
+        .throwOnError()
+      return data && {
+        id: data.id,
+        groupId: data.group_id,
+        title: data.title,
+        dueOn: data.due_on,
+        items: data.list_items.map((item) => ({
+          id: item.id,
+          wordId: item.word_id,
+          synsetId: item.synset_id,
+          customWordId: item.custom_word_id,
+          term: item.words?.lemma ?? item.custom_words?.term ?? '',
+          pos: item.words?.pos ?? null,
+          meaning: item.synsets?.gloss ?? item.custom_words?.explanation ?? '',
+          examples: (item.synsets?.examples as string[] | undefined) ?? (item.custom_words?.example ? [item.custom_words.example] : []),
+        })),
+      }
+    },
+  })
+}
+
+export function useCustomWords(groupId: string) {
+  return useQuery({
+    queryKey: ['custom-words', groupId],
+    queryFn: async () => {
+      const { data } = await supabase.from('custom_words').select('id, term, explanation').eq('group_id', groupId).order('term').throwOnError()
+      return data
+    },
+  })
+}
+
+export function useCreateList(groupId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ title, dueOn }: { title: string; dueOn: string | null }) => {
+      const { data } = await supabase.from('lists').insert({ group_id: groupId, title, due_on: dueOn }).select('id').single().throwOnError()
+      return data
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: ['lists', groupId] }),
+  })
+}
+
+/** For changes to one list: refreshes it, and the overviews that count its words. */
+function useListChange<T>(change: (input: T) => Promise<unknown>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: change,
+    onSuccess: () => Promise.all(['list', 'lists', 'custom-words'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
+export const useUpdateList = (id: string) =>
+  useListChange(async ({ title, dueOn }: { title: string; dueOn: string | null }) =>
+    supabase.from('lists').update({ title, due_on: dueOn }).eq('id', id).throwOnError())
+
+export function useDeleteList(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async () => supabase.from('lists').delete().eq('id', id).throwOnError(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['lists'] }),
+  })
+}
+
+/** Adds a dictionary word in one meaning, one of the group's own words, or a new own word. */
+export const useAddItem = (list: WordList) =>
+  useListChange(async (word: { wordId: string; synsetId: string } | { customWordId: string } | OwnWord) => {
+    const place = { list_id: list.id, group_id: list.groupId }
+    if ('wordId' in word) {
+      return supabase.from('list_items').insert({ ...place, word_id: word.wordId, synset_id: word.synsetId }).throwOnError()
+    }
+    let id = 'customWordId' in word ? word.customWordId : ''
+    if ('term' in word) {
+      const { data } = await supabase.from('custom_words').insert({ group_id: list.groupId, ...word }).select('id').single().throwOnError()
+      id = data.id
+    }
+    return supabase.from('list_items').insert({ ...place, custom_word_id: id }).throwOnError()
+  })
+
+export const useRemoveItem = (listId: string) =>
+  useListChange(async (id: number) => supabase.from('list_items').delete().eq('id', id).eq('list_id', listId).throwOnError())
+
+export const useEditCustomWord = () =>
+  useListChange(async ({ id, ...word }: { id: string } & OwnWord) => supabase.from('custom_words').update(word).eq('id', id).throwOnError())
+
+// Dictionary ------------------------------------------------------------------------------------
+// It only changes when it's loaded again, so what was fetched stays good.
+
+export function useWordSearch(query: string) {
+  return useQuery({
+    queryKey: ['word-search', query],
+    enabled: query !== '',
+    staleTime: Infinity,
+    placeholderData: keepPreviousData, // no flicker between letters
+    queryFn: async ({ signal }): Promise<WordHit[]> => {
+      const { data } = await supabase.rpc('search_words', { query }).abortSignal(signal).throwOnError()
+      return data
+    },
+  })
+}
+
+export function useWord(id: string) {
+  return useQuery({
+    queryKey: ['word', id],
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data } = await supabase.rpc('word_details', { word_id: id }).throwOnError()
+      return data as WordDetails | null
+    },
   })
 }
