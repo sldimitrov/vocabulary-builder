@@ -23,8 +23,9 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 
 ## Before real students join
 
-- [ ] **Choose an email service** (D6), and turn email confirmation on
-- [ ] Forgotten passwords can be reset
+- [x] Emails reach students, and new accounts confirm theirs. Sent from Gmail for now
+- [ ] **Move emails to the app's own domain** (D6), once it has a name
+- [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [ ] The app is published on Vercel with its two variables, and Supabase knows the address
 - [ ] Group page: rename, remove a student, leave, new join code, delete
 - [ ] People can delete their account and their data, in place of the note on the profile

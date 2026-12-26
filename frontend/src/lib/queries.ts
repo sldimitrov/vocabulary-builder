@@ -46,10 +46,10 @@ export function useProfile(userId: string) {
     queryKey: ['profile', userId],
     queryFn: async () => {
       const [{ data }, { data: { session } }] = await Promise.all([
-        supabase.from('profiles').select('name, created_at').eq('id', userId).single().throwOnError(),
+        supabase.from('profiles').select('name, is_teacher, created_at').eq('id', userId).single().throwOnError(),
         supabase.auth.getSession(),
       ])
-      return { name: data.name, since: data.created_at, email: session?.user.email ?? '' }
+      return { name: data.name, isTeacher: data.is_teacher, since: data.created_at, email: session?.user.email ?? '' }
     },
   })
 }
@@ -59,6 +59,14 @@ export function useRename(userId: string) {
   return useMutation({
     mutationFn: async (name: string) => supabase.from('profiles').update({ name }).eq('id', userId).throwOnError(),
     onSuccess: () => Promise.all(['profile', 'groups'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
+export function useSetTeacher(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (isTeacher: boolean) => supabase.from('profiles').update({ is_teacher: isTeacher }).eq('id', userId).throwOnError(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
   })
 }
 

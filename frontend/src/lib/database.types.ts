@@ -350,17 +350,20 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_teacher: boolean
           name: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           id: string
+          is_teacher?: boolean
           name: string
         }
         Update: {
           created_at?: string
           id?: string
+          is_teacher?: boolean
           name?: string
         }
         Relationships: []

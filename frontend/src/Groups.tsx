@@ -6,7 +6,7 @@ import { useCreateGroup, useGroups, useJoinGroup, type Group } from './lib/queri
 import { Lists } from './Lists.tsx'
 import { Failed } from './Status.tsx'
 
-export function Groups({ userId }: { userId: string }) {
+export function Groups({ userId, isTeacher }: { userId: string; isTeacher: boolean }) {
   const groups = useGroups(userId)
   const [adding, setAdding] = useState<'join' | 'teach' | null>(null)
   const [note, setNote] = useState('')
@@ -23,11 +23,14 @@ export function Groups({ userId }: { userId: string }) {
   return (
     <section className="section" aria-labelledby="groups-title">
       <h2 id="groups-title">Your groups</h2>
-      {groups.data.length === 0 && <p>You’re not in a group yet. Join one with your teacher’s code, or create your own to teach.</p>}
+      {groups.data.length === 0 && (isTeacher
+        ? <p>Create your first group, then send your students its code.</p>
+        : <p>You’re not in a group yet. Join one with your teacher’s code. If you teach, <Link to="/profile">switch to teacher in your profile</Link>.</p>
+      )}
       {groups.data.length > 0 && <ul className="groups">{groups.data.map((group) => <GroupCard key={group.id} group={group} />)}</ul>}
       <div className="buttons">
+        {isTeacher && <button type="button" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="teach" />Create a group</button>}
         <button type="button" aria-expanded={adding === 'join'} onClick={() => open('join')}><Icon name="people" />Join a group</button>
-        <button type="button" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="teach" />Teach a group</button>
       </div>
       <p role="status" hidden={!note}>{note}</p>
       {adding === 'join' && <JoinGroup groups={groups.data} onDone={done} />}

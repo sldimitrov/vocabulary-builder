@@ -1,7 +1,9 @@
 // Checks who can see and do what with people and groups.
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { before, test } from 'node:test'
-import { startDatabase } from './fake-supabase.ts'
+import { startDatabase, supabaseFolder } from './fake-supabase.ts'
 
 const { db, as: run } = await startDatabase()
 
@@ -20,7 +22,7 @@ const names = async (who: Person) => (await as<{ name: string }>(who, 'select na
 
 before(async () => {
   for (const [name, id] of Object.entries(people)) {
-    await db.query('insert into auth.users values ($1, $2)', [id, { name }])
+    await db.query('insert into auth.users values ($1, $2)', [id, { name, is_teacher: name === 'tina' || name === 'olga' }])
   }
   group = (await as<Group>('tina', "select * from create_group('  Tuesday group ')"))[0]!
   await as('olga', "select * from create_group('Other group')")
@@ -37,6 +39,36 @@ test('whoever creates a group is its teacher, and gets a clear join code', async
   assert.equal(group.name, 'Tuesday group')
   assert.match(group.join_code, /^[A-HJ-NP-Z2-9]{8}$/)
   assert.deepEqual(await as('tina', 'select role from memberships where user_id = auth.uid()'), [{ role: 'teacher' }])
+})
+
+test('only teachers create groups; anyone can switch, but only for themselves', async () => {
+  const create = "select * from create_group('Mine')"
+  const isTeacher = async (who: Person) => (await as<{ is_teacher: boolean }>(who, 'select is_teacher from profiles where id = auth.uid()'))[0]!.is_teacher
+  assert.deepEqual([await isTeacher('tina'), await isTeacher('sam')], [true, false])
+  await assert.rejects(as('sam', create), /Only teachers can create groups/)
+
+  await as('tina', 'update profiles set is_teacher = true')
+  assert.equal(await isTeacher('sam'), false)
+
+  const sasha = '00000000-0000-0000-0000-000000000008'
+  await db.query('insert into auth.users values ($1, $2)', [sasha, { name: 'Sasha', is_teacher: 'maybe' }])
+  await assert.rejects(run(sasha, create), /Only teachers can create groups/)
+  await run(sasha, 'update profiles set is_teacher = true where id = auth.uid()')
+  assert.equal((await run<Group>(sasha, create))[0]!.name, 'Mine')
+  await run(sasha, 'update profiles set is_teacher = false where id = auth.uid()')
+  assert.deepEqual(await run(sasha, 'select role from memberships'), [{ role: 'teacher' }])
+})
+
+test('people who already taught a group before this choice existed become teachers', async () => {
+  const sql = readFileSync(join(supabaseFolder, 'migrations', readdirSync(join(supabaseFolder, 'migrations')).find((f) => f.endsWith('_teachers.sql'))!), 'utf8')
+  const backfill = /^update public\.profiles[^;]+;/m.exec(sql)![0]
+  await db.transaction(async (tx) => {
+    await tx.exec('update profiles set is_teacher = false')
+    await tx.exec(backfill)
+    const { rows } = await tx.query<{ name: string }>("select name from profiles where is_teacher and name in ('tina', 'olga', 'sam', 'sue') order by name")
+    assert.deepEqual(rows.map((p) => p.name), ['olga', 'tina'])
+    await tx.rollback()
+  })
 })
 
 test('join codes work in lower case and with spaces or dashes; wrong ones are refused', async () => {

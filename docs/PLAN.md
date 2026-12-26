@@ -21,7 +21,7 @@ The browser talks to the database directly, except for practice and games (see b
 | Table | Holds |
 | --- | --- |
 | `auth.users` | Email and password. Managed by Supabase, never readable by other people |
-| `profiles` | One per account: the name. Created automatically at sign-up |
+| `profiles` | One per account: the name, and whether they teach. Created automatically at sign-up |
 | `groups` | Name and join code |
 | `memberships` | Who is in which group, and their role there |
 | `synsets` | Dictionary meanings: explanation, examples, and whether it's too sensitive to teach |
@@ -37,7 +37,7 @@ The browser talks to the database directly, except for practice and games (see b
 
 How access works:
 
-- Memberships are added only by the functions `create_group` and `join_group`, so nobody can make themselves a teacher. Supabase's security check warns about these two functions; that's expected.
+- Memberships are added only by the functions `create_group` and `join_group`, so nobody can make themselves the teacher of someone else's group. `create_group` refuses anyone whose profile doesn't say teacher. `is_teacher` only decides that and what the app shows: **never use it to give access to a group**, because people can switch it themselves. Supabase's security check warns about these two functions; that's expected.
 - Policies ask `private.my_groups(role)` which groups the person is in. Reuse it for new tables that belong to a group.
 - Lists, their words and custom words carry a `group_id`: members read, the teacher changes. `list_items` has to match the group of both its list and its custom word, so groups can't be mixed.
 - Everyone signed in can read the dictionary, and nobody can change it from the app. The app reads it through `search_words` and `word_details`.
@@ -123,6 +123,8 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Word data is built in the app, from Open English WordNet | The experiment's data was from 2006 and missed modern words, and the experiment will be deleted after the MVP |
 | 2026-12-26 | TanStack Router (was D5) | Checks links and parameters with types, and fits TanStack Query |
 | 2026-12-26 | The frontend is hosted on Vercel (was half of D6) | The owner's choice. `frontend/vercel.json` sends every address to the app. The project's root directory is `frontend`, and files outside it must stay included, because the app shares `rules.ts` with the practice function |
+| 2026-12-26 | People say at sign-up whether they teach, and can switch in their profile | Students were confused by being able to create groups. Someone who picks wrong can fix it themselves |
+| 2026-12-26 | A Gmail account sends the emails for now, through custom SMTP in Supabase | There's no name or domain yet, and Resend only reaches students with a domain. Only Supabase settings change when that's decided (D6) |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
 
 ## Decisions open
@@ -138,4 +140,4 @@ The owner decides these. Each is due before the roadmap step it names.
 A2 students struggle with definitions in English. It depends on the students' first language, which we don't know yet, and that language's word data would be needed too.
 
 **D6. Email service** *(before step 8)*
-Which service sends sign-up and password emails. Supabase's built-in email is only for trying things out.
+Gmail is the stopgap: students see its address, and it has a daily limit. Once the app has a name and a domain, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.

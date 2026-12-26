@@ -2,14 +2,15 @@ import type { Session } from '@supabase/supabase-js'
 import { useQueryClient } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Auth } from './Auth.tsx'
-import { supabase } from './lib/supabase.ts'
+import { Auth, NewPassword } from './Auth.tsx'
+import { openedLink, supabase } from './lib/supabase.ts'
 import { createAppRouter } from './router.tsx'
 import { Loader } from './Status.tsx'
 
 export default function App() {
   // undefined until we know whether someone is already signed in
   const [session, setSession] = useState<Session | null>()
+  const [resetting, setResetting] = useState(openedLink.newPassword)
   const client = useQueryClient()
 
   useEffect(() => {
@@ -22,7 +23,9 @@ export default function App() {
   }, [client])
 
   if (session === undefined) return <Loader />
-  return session ? <Pages userId={session.user.id} /> : <Auth />
+  if (!session) return <Auth />
+  if (resetting) return <NewPassword email={session.user.email ?? ''} onDone={() => setResetting(false)} />
+  return <Pages userId={session.user.id} />
 }
 
 function Pages({ userId }: { userId: string }) {
