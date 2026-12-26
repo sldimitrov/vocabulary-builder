@@ -76,6 +76,16 @@ test('a session introduces five new words, the urgent list first, and asks each 
   assert.deepEqual((await as(sam, 'select practice_summary() as s'))[0], { s: { due: 0, fresh: 2, best: {} } })
 })
 
+test('my words: everything practised so far, and only your own', async () => {
+  const mine = async (who: string) => (await as<{ w: { term: string; meaning: string; known: boolean }[] }>(who, 'select my_words() as w'))[0]!.w
+  const words = await mine(sam)
+  assert.deepEqual(words.map((w) => w.term).sort(), (await cards()).map((c) => c.word).sort())
+  assert.equal(words.filter((w) => w.known).length, 1)
+  assert.equal(words.find((w) => w.term === 'piece of cake')?.meaning, 'something very easy')
+  assert.deepEqual([await mine(tina), await mine(eva)], [[], []])
+  await assert.rejects(as(null, 'select my_words()'), /permission denied/)
+})
+
 test('words that are due come back, and stay after their list is deleted', async () => {
   await db.exec("update cards set due_at = now() - interval '1 hour'")
   await as(tina, "delete from lists where title = 'Urgent'")
@@ -175,4 +185,5 @@ test('a group’s own words disappear for someone who leaves it', async () => {
   const round = await start(sam, 'practice')
   assert.equal(round.intros.length, 0)
   assert.ok(round.questions.length > 0 && round.questions.every((q) => q.word.wordId))
+  assert.ok((await as<{ w: { wordId: string | null }[] }>(sam, 'select my_words() as w'))[0]!.w.every((w) => w.wordId))
 })

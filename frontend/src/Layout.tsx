@@ -1,5 +1,12 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
-import { supabase } from './lib/supabase.ts'
+import { Icon } from './Icon.tsx'
+
+const PAGES = [
+  { to: '/', icon: 'home', name: 'Home' },
+  { to: '/my-words', icon: 'bookmark', name: 'My words' },
+  { to: '/dictionary', icon: 'book', name: 'Dictionary' },
+  { to: '/profile', icon: 'person', name: 'Profile' },
+] as const
 
 export function Layout() {
   // Practice and games have their own bar, with a way out.
@@ -10,12 +17,12 @@ export function Layout() {
     <>
       <header className="top">
         <Link to="/" className="brand"><span className="marked">Vocabulary</span> Builder</Link>
+        {/* On a phone this is the bar at the bottom of the screen. */}
         <nav aria-label="Main">
-          <Link to="/">Home</Link>
-          <Link to="/dictionary">Dictionary</Link>
+          {PAGES.map((page) => (
+            <Link key={page.to} to={page.to}><Icon name={page.icon} size={22} />{page.name}</Link>
+          ))}
         </nav>
-        {/* 'local' keeps their other devices signed in */}
-        <button type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}>Sign out</button>
       </header>
       <Outlet />
     </>

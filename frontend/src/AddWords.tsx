@@ -2,6 +2,8 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { useAddItem, useCustomWords, useWord, useWordSearch, type WordHit, type WordList } from './lib/queries.ts'
 import { levelName, posName, readOwnWord } from './lib/words.ts'
 import { OwnWordFields } from './OwnWord.tsx'
+import { Icon } from './Icon.tsx'
+import { Dots, Failed } from './Status.tsx'
 
 /** Where a teacher finds words for a list: the dictionary, their earlier own words, or a new one. */
 export function AddWords({ list }: { list: WordList }) {
@@ -49,7 +51,7 @@ export function AddWords({ list }: { list: WordList }) {
         <OwnWordFields term={text.trim()} />
         {failed}
         <div className="buttons">
-          <button type="submit" className="primary" disabled={add.isPending}>Add to the list</button>
+          <button type="submit" className="primary" disabled={add.isPending}><Icon name="plus" />Add to the list</button>
           <button type="button" onClick={() => setWriting(false)}>Back to search</button>
         </div>
       </form>
@@ -58,7 +60,7 @@ export function AddWords({ list }: { list: WordList }) {
 
   return (
     <section className="panel" aria-labelledby="add-title">
-      <h2 id="add-title">Add words</h2>
+      <h2 id="add-title"><Icon name="plus" />Add words</h2>
       <label>
         Find a word or phrase
         <input type="search" value={text} onChange={(e) => type(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
@@ -71,11 +73,9 @@ export function AddWords({ list }: { list: WordList }) {
           onPick={(synsetId) => add.mutate({ wordId: chosen.id, synsetId }, { onSuccess: () => added(chosen.lemma) })} />
       ) : query && (
         <>
-          {found.isPending && <p role="status">Searching…</p>}
+          {found.isPending && <Dots label="Searching" />}
           {found.isError && (
-            <p className="error" role="alert">
-              We couldn’t search the dictionary. <button type="button" className="link" onClick={() => found.refetch()}>Try again</button>
-            </p>
+            <Failed retry={() => found.refetch()}>We couldn’t search the dictionary.</Failed>
           )}
           {ownMatches.length > 0 && (
             <ul className="entries" aria-label="Your own words">
@@ -108,7 +108,7 @@ export function AddWords({ list }: { list: WordList }) {
           )}
         </>
       )}
-      <p><button type="button" className="link" onClick={() => setWriting(true)}>Write your own word or phrase</button></p>
+      <p><button type="button" onClick={() => setWriting(true)}><Icon name="pencil" />Write your own word or phrase</button></p>
     </section>
   )
 }
@@ -121,11 +121,9 @@ function Meanings({ word, list, busy, onBack, onPick }: { word: WordHit; list: W
         Which meaning of <strong className="lemma">{word.lemma}</strong> <span className="pos">{posName(word.pos)}</span>?{' '}
         <button type="button" className="link" onClick={onBack}>Back to results</button>
       </p>
-      {details.isPending && <p role="status">Loading…</p>}
+      {details.isPending && <Dots />}
       {details.isError && (
-        <p className="error" role="alert">
-          We couldn’t load the meanings. <button type="button" className="link" onClick={() => details.refetch()}>Try again</button>
-        </p>
+        <Failed retry={() => details.refetch()}>We couldn’t load the meanings.</Failed>
       )}
       {details.data && (
         <ol className="senses">
@@ -135,7 +133,7 @@ function Meanings({ word, list, busy, onBack, onPick }: { word: WordHit; list: W
               <li key={sense.id}>
                 <p>{sense.gloss}</p>
                 {sense.examples.slice(0, 1).map((example) => <p key={example} className="example">“{example}”</p>)}
-                <div><button type="button" disabled={busy || there} aria-label={`Add: ${sense.gloss}`} onClick={() => onPick(sense.id)}>{there ? 'On the list' : 'Add'}</button></div>
+                <div><button type="button" disabled={busy || there} aria-label={`Add: ${sense.gloss}`} onClick={() => onPick(sense.id)}><Icon name={there ? 'check' : 'plus'} />{there ? 'On the list' : 'Add'}</button></div>
               </li>
             )
           })}

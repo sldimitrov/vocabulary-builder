@@ -6,19 +6,19 @@ import { dueText } from './lib/dates.ts'
 import { useDeleteList, useEditCustomWord, useGroups, useList, useRemoveItem, useUpdateList, type ListItem, type WordList } from './lib/queries.ts'
 import { posName, readOwnWord, wordCount } from './lib/words.ts'
 import { OwnWordFields } from './OwnWord.tsx'
+import { Icon } from './Icon.tsx'
+import { Failed, Loader } from './Status.tsx'
 
 export function ListPage({ id, userId, openGroup }: { id: string; userId: string; openGroup: (id: string) => void }) {
   const list = useList(id)
   const groups = useGroups(userId)
 
-  if (list.isPending || groups.isPending) return <main><p role="status">Loading…</p></main>
+  if (list.isPending || groups.isPending) return <main><Loader /></main>
   if (list.isError || groups.isError) {
     const retry = () => { void list.refetch(); void groups.refetch() }
     return (
       <main>
-        <p className="error" role="alert">
-          We couldn’t load this list. <button type="button" className="link" onClick={retry}>Try again</button>
-        </p>
+        <Failed retry={retry}>We couldn’t load this list.</Failed>
       </main>
     )
   }
@@ -27,7 +27,7 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
     return (
       <main>
         <h1>This list isn’t here</h1>
-        <p>It may have been deleted. <Link to="/">Go to your groups</Link></p>
+        <p>It may have been deleted. <Link to="/">Go to Home</Link></p>
       </main>
     )
   }
@@ -36,9 +36,10 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
   return (
     <main className="stack list">
       <div>
-        <p><Link to="/groups/$groupId" params={{ groupId: group.id }}>{group.name}</Link></p>
+        <p><Link to="/groups/$groupId" params={{ groupId: group.id }} className="up"><Icon name="back" />{group.name}</Link></p>
         <h1>{list.data.title}</h1>
-        <p>{wordCount(items.length)}{list.data.dueOn && `. ${dueText(list.data.dueOn)}.`}</p>
+        <p>{wordCount(items.length)}</p>
+        {list.data.dueOn && <p className="date"><Icon name="calendar" />{dueText(list.data.dueOn)}</p>}
       </div>
       {group.teaching && <AddWords list={list.data} />}
       {items.length === 0 && !group.teaching && <p>Your teacher hasn’t added any words yet.</p>}
@@ -68,7 +69,7 @@ function Item({ item, listId, teaching }: { item: ListItem; listId: string; teac
           <OwnWordFields term={item.term} explanation={item.meaning} example={item.examples[0]} />
           {edit.isError && <p className="error" role="alert">We couldn’t save this. Try again.</p>}
           <div className="buttons">
-            <button type="submit" className="primary" disabled={edit.isPending}>Save</button>
+            <button type="submit" className="primary" disabled={edit.isPending}><Icon name="check" />Save</button>
             <button type="button" onClick={() => setEditing(false)}>Cancel</button>
           </div>
         </form>
@@ -87,8 +88,8 @@ function Item({ item, listId, teaching }: { item: ListItem; listId: string; teac
       {item.examples.slice(0, 1).map((example) => <p key={example} className="example">“{example}”</p>)}
       {teaching && (
         <div className="buttons">
-          {item.customWordId && <button type="button" className="link" aria-label={`Edit ${item.term}`} onClick={() => setEditing(true)}>Edit</button>}
-          <button type="button" className="link" aria-label={`Remove ${item.term}`} disabled={remove.isPending} onClick={() => remove.mutate(item.id)}>Remove</button>
+          {item.customWordId && <button type="button" className="quiet" aria-label={`Edit ${item.term}`} onClick={() => setEditing(true)}><Icon name="pencil" />Edit</button>}
+          <button type="button" className="quiet danger" aria-label={`Remove ${item.term}`} disabled={remove.isPending} onClick={() => remove.mutate(item.id)}><Icon name="bin" />Remove</button>
         </div>
       )}
       {remove.isError && <p className="error" role="alert">We couldn’t remove this word. Try again.</p>}
@@ -114,14 +115,14 @@ function Settings({ list, onDeleted }: { list: WordList; onDeleted: () => void }
         <ListFields title={list.title} dueOn={list.dueOn} />
         {update.isError && <p className="error" role="alert">We couldn’t save the changes. Try again.</p>}
         <div className="buttons">
-          <button type="submit" className="primary" disabled={update.isPending}>Save</button>
-          {!sure && <button type="button" onClick={() => setSure(true)}>Delete list</button>}
+          <button type="submit" className="primary" disabled={update.isPending}><Icon name="check" />Save</button>
+          {!sure && <button type="button" className="danger" onClick={() => setSure(true)}><Icon name="bin" />Delete list</button>}
           <span role="status">{update.isSuccess && 'Saved'}</span>
         </div>
         {sure && (
           <div className="buttons" role="group" aria-label="Delete this list?">
             <p>Delete this list for everyone in the group?</p>
-            <button type="button" disabled={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onDeleted })}>Yes, delete it</button>
+            <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onDeleted })}><Icon name="bin" />Yes, delete it</button>
             <button type="button" onClick={() => setSure(false)}>Keep it</button>
           </div>
         )}

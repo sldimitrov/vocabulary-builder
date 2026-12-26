@@ -3,6 +3,7 @@ import { multiplier, SPRINT_SECONDS, type Round } from '../../supabase/functions
 import { useFinish, useOptionKeys } from './lib/play.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
 import { Finished, Marked, Meter, Options, Score, Screen, Waiting, type Missed } from './Play.tsx'
+import { Icon } from './Icon.tsx'
 
 const TITLE = 'Synonym Sprint'
 
@@ -13,9 +14,10 @@ export function Sprint() {
   return (
     <Screen title={TITLE}>
       <div className="finish">
+        <span className="badge sprint"><Icon name="bolt" size={36} /></span>
         <h2>{SPRINT_SECONDS} seconds</h2>
         <p>Pick the word that means the same. Every five right in a row raises your multiplier, up to ×4. A miss resets it.</p>
-        <div className="buttons"><button type="button" className="primary" autoFocus onClick={() => setStarted(true)}>Start</button></div>
+        <div className="buttons"><button type="button" className="primary" autoFocus onClick={() => setStarted(true)}><Icon name="play" />Start</button></div>
       </div>
     </Screen>
   )

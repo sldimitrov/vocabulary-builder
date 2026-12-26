@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Auth } from './Auth.tsx'
 import { supabase } from './lib/supabase.ts'
 import { createAppRouter } from './router.tsx'
+import { Loader } from './Status.tsx'
 
 export default function App() {
   // undefined until we know whether someone is already signed in
@@ -20,7 +21,7 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [client])
 
-  if (session === undefined) return null
+  if (session === undefined) return <Loader />
   return session ? <Pages userId={session.user.id} /> : <Auth />
 }
 

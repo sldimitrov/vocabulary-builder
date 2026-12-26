@@ -1,15 +1,19 @@
 // Pieces shared by practice and the games.
 import { Link } from '@tanstack/react-router'
-import { useEffect, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isRight, type Kind, type Question, type Result } from '../../supabase/functions/practice/rules.ts'
 import { posName } from './lib/words.ts'
 import { useOptionKeys, type Finish } from './lib/play.ts'
+import { Icon } from './Icon.tsx'
+import { Speak } from './Speak.tsx'
+import { SpellBoxes } from './SpellBoxes.tsx'
+import { Dots, Failed, Loader } from './Status.tsx'
 
 export function Screen({ title, aside, failed = false, children }: { title: string; aside?: ReactNode; failed?: boolean; children: ReactNode }) {
   return (
     <main className="play">
       <header className="play-head">
-        <Link to="/">Leave</Link>
+        <Link to="/" className="leave" aria-label="Leave" title="Leave"><Icon name="cross" size={24} /></Link>
         <h1>{title}</h1>
         <div className="play-aside">{aside}</div>
       </header>
@@ -24,11 +28,9 @@ export function Waiting({ title, failed, retry }: { title: string; failed: boole
   return (
     <Screen title={title}>
       {failed ? (
-        <p className="error" role="alert">
-          We couldn’t start this round. <button type="button" className="link" onClick={retry}>Try again</button>
-        </p>
+        <Failed retry={retry}>We couldn’t start this round.</Failed>
       ) : (
-        <p role="status">Loading…</p>
+        <Loader />
       )}
     </Screen>
   )
@@ -36,25 +38,6 @@ export function Waiting({ title, failed, retry }: { title: string; failed: boole
 
 export function Marked({ children }: { children: ReactNode }) {
   return <span className="marked draw">{children}</span>
-}
-
-export function Speak({ text }: { text: string }) {
-  if (!('speechSynthesis' in window)) return null
-  const say = () => {
-    const speech = new SpeechSynthesisUtterance(text)
-    speech.lang = 'en-US'
-    const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('en'))
-    if (voice) speech.voice = voice
-    speechSynthesis.cancel()
-    speechSynthesis.speak(speech)
-  }
-  return (
-    <button type="button" className="icon" onClick={say} aria-label={`Hear “${text}”`} title="Hear it">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10" />
-      </svg>
-    </button>
-  )
 }
 
 export function Meter({ part, className = '' }: { part: number; className?: string }) {
@@ -77,16 +60,14 @@ export function Finished({ title, finish, failed, again, missed = [], children }
   return (
     <Screen title={title} failed={failed}>
       <div className="finish">
-        {!result && !finish.failed && <p role="status">Saving your round…</p>}
+        {!result && !finish.failed && <Dots label="Saving your round" />}
         {finish.failed && (
-          <p className="error" role="alert">
-            We couldn’t save this round. <button type="button" className="link" onClick={finish.retry}>Try again</button>
-          </p>
+          <Failed retry={finish.retry}>We couldn’t save this round.</Failed>
         )}
         {result && <div role="status">{children(result)}</div>}
         <div className="buttons">
-          <button type="button" className="primary" onClick={again.run}>{again.label}</button>
-          <Link to="/" className="button">Back to home</Link>
+          <button type="button" className="primary" onClick={again.run}><Icon name="repeat" />{again.label}</button>
+          <Link to="/" className="button"><Icon name="home" />Back to home</Link>
         </div>
         {missed.length > 0 && (
           <section className="missed">
@@ -126,17 +107,11 @@ const ASK: Record<Kind, string> = {
   synonym: 'Which word means the same?',
   antonym: 'Which word means the opposite?',
   gap: 'Which word fits?',
-  spelling: 'Type the word',
+  spelling: 'Fill in the missing letters',
   match: 'Which word means the same?',
 }
 /** In these the prompt is a word, not a sentence. */
 const WORD_PROMPT = new Set<Kind>(['meaning', 'synonym', 'antonym', 'match'])
-
-function lengthHint(answer: string) {
-  const words = answer.trim().split(/\s+/)
-  const letters = [...words.join('')].length
-  return `Starts with “${[...answer.trim()][0]}”, ${words.length > 1 ? `${words.length} words, ` : ''}${letters} letters`
-}
 
 /** `position` is the question's place in the whole round, which is how the server knows it. */
 export type Asked = { question: Question; position: number }
@@ -202,7 +177,7 @@ function QuestionCard({ question, run, onAnswer, onNext }: { question: Question;
       )}
 
       {typed ? (
-        <TypedAnswer hint={lengthHint(answer)} answered={given !== null} onSubmit={submit} />
+        <SpellBoxes answer={answer} given={given} onSubmit={submit} />
       ) : (
         <Options options={options} answer={answer} given={given} long={kind === 'meaning'} onChoose={submit} />
       )}
@@ -212,39 +187,16 @@ function QuestionCard({ question, run, onAnswer, onNext }: { question: Question;
           {given !== null && (
             <>
               <p className={right ? 'verdict right' : 'verdict wrong'}>
-                {!right ? `The answer is “${answer}”` : exact || !typed ? 'Correct' : `Correct. It’s written “${answer}”`}
+                <Icon name={right ? 'check' : 'cross'} />{!right ? `The answer is “${answer}”` : exact || !typed ? 'Correct' : `Correct. It’s written “${answer}”`}
                 {right && run >= 3 && <span className="run">{run} in a row</span>}
               </p>
               <p><b>{question.reveal.lemma}</b> {question.reveal.gloss}</p>
             </>
           )}
         </div>
-        {given !== null && <button ref={next} type="button" className="primary" onClick={onNext}>Next</button>}
+        {given !== null && <button ref={next} type="button" className="primary" onClick={onNext}>Next<Icon name="next" /></button>}
       </div>
     </article>
-  )
-}
-
-function TypedAnswer({ hint, answered, onSubmit }: { hint: string; answered: boolean; onSubmit: (value: string) => void }) {
-  const [text, setText] = useState('')
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (text.trim()) onSubmit(text)
-  }
-  return (
-    <form className="spell" onSubmit={submit}>
-      <label>
-        <span>{hint}</span>
-        <input value={text} onChange={(e) => setText(e.target.value)} readOnly={answered} autoFocus maxLength={200}
-          autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
-      </label>
-      {!answered && (
-        <div className="buttons">
-          <button type="submit" className="primary" disabled={!text.trim()}>Check</button>
-          <button type="button" className="link" onClick={() => onSubmit('')}>I don’t know</button>
-        </div>
-      )}
-    </form>
   )
 }
 

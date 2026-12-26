@@ -1,119 +1,109 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
+import { Icon } from './Icon.tsx'
 import { JoinCode } from './JoinCode.tsx'
 import { useCreateGroup, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
 import { Lists } from './Lists.tsx'
+import { Failed } from './Status.tsx'
 
 export function Groups({ userId }: { userId: string }) {
   const groups = useGroups(userId)
+  const [adding, setAdding] = useState<'join' | 'teach' | null>(null)
+  const [note, setNote] = useState('')
 
+  if (!groups.data) return <Failed retry={() => groups.refetch()}>We couldn’t load your groups.</Failed>
+  const done = (message: string) => {
+    setAdding(null)
+    setNote(message)
+  }
+  const open = (which: 'join' | 'teach') => {
+    setNote('')
+    setAdding(adding === which ? null : which)
+  }
   return (
-    <>
-      <section className="groups" aria-labelledby="groups-title">
-        <h2 id="groups-title">Your groups</h2>
-        {groups.isPending && <p role="status">Loading your groups…</p>}
-        {groups.isError && (
-          <p className="error" role="alert">
-            We couldn’t load your groups. <button type="button" className="link" onClick={() => groups.refetch()}>Try again</button>
-          </p>
-        )}
-        {groups.data?.length === 0 && <p>You’re not in a group yet. Join one with your teacher’s code, or create your own to teach.</p>}
-        {groups.data && groups.data.length > 0 && (
-          <ul>{groups.data.map((group) => <GroupCard key={group.id} group={group} />)}</ul>
-        )}
-      </section>
-
-      <div className="forms">
-        <JoinGroup groups={groups.data ?? []} />
-        <CreateGroup />
+    <section className="section" aria-labelledby="groups-title">
+      <h2 id="groups-title">Your groups</h2>
+      {groups.data.length === 0 && <p>You’re not in a group yet. Join one with your teacher’s code, or create your own to teach.</p>}
+      {groups.data.length > 0 && <ul className="groups">{groups.data.map((group) => <GroupCard key={group.id} group={group} />)}</ul>}
+      <div className="buttons">
+        <button type="button" aria-expanded={adding === 'join'} onClick={() => open('join')}><Icon name="people" />Join a group</button>
+        <button type="button" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="teach" />Teach a group</button>
       </div>
-    </>
+      <p role="status" hidden={!note}>{note}</p>
+      {adding === 'join' && <JoinGroup groups={groups.data} onDone={done} />}
+      {adding === 'teach' && <CreateGroup onDone={done} />}
+    </section>
   )
 }
 
 function GroupCard({ group }: { group: Group }) {
-  const name = <h3><Link to="/groups/$groupId" params={{ groupId: group.id }}>{group.name}</Link></h3>
-  if (!group.teaching) {
-    return (
-      <li className="panel">
-        <div>
-          {name}
-          <p>Your teacher: {group.teachers.join(', ')}</p>
-        </div>
-        <Lists group={group} />
-      </li>
-    )
-  }
   return (
     <li className="panel">
-      {name}
-      <Lists group={group} />
-      <JoinCode code={group.joinCode} />
-      {group.students.length === 0 ? (
-        <p>No students yet. Send them this code, and they’ll appear here once they join.</p>
-      ) : (
+      <div className="group-head">
+        <span className="badge"><Icon name={group.teaching ? 'teach' : 'people'} size={24} /></span>
         <div>
-          <p>{group.students.length === 1 ? '1 student' : `${group.students.length} students`}</p>
-          <ul className="names">{group.students.map((s) => <li key={s.id}>{s.name}</li>)}</ul>
+          <h3><Link to="/groups/$groupId" params={{ groupId: group.id }}>{group.name}</Link></h3>
+          <p>
+            {!group.teaching ? `Your teacher: ${group.teachers.join(', ')}`
+              : group.students.length === 0 ? 'No students yet'
+              : group.students.length === 1 ? '1 student' : `${group.students.length} students`}
+          </p>
         </div>
+      </div>
+      <Lists group={group} />
+      {group.teaching && group.students.length === 0 && (
+        <>
+          <p>Send your students this code, and they’ll appear here once they join.</p>
+          <JoinCode code={group.joinCode} />
+        </>
       )}
     </li>
   )
 }
 
-function JoinGroup({ groups }: { groups: Group[] }) {
+function JoinGroup({ groups, onDone }: { groups: Group[]; onDone: (note: string) => void }) {
   const join = useJoinGroup()
-  const [note, setNote] = useState('')
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const form = event.currentTarget
-    setNote('')
-    join.mutate(String(new FormData(form).get('code')), {
-      onSuccess: (joined) => {
-        form.reset()
-        setNote(groups.some((g) => g.id === joined.id) ? `You’re already in ${joined.name}.` : `You joined ${joined.name}.`)
-      },
+    join.mutate(String(new FormData(event.currentTarget).get('code')), {
+      onSuccess: (joined) => onDone(groups.some((g) => g.id === joined.id) ? `You’re already in ${joined.name}.` : `You joined ${joined.name}.`),
     })
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h2>Join a group</h2>
+    <form className="panel narrow" onSubmit={submit}>
       <label>
         Code from your teacher
-        <input name="code" required autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-2345" />
+        <input name="code" required autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-2345" />
       </label>
       {join.isError && (
         <p className="error" role="alert">
           {join.error.message === 'No group has that code' ? 'No group has that code. Check it with your teacher.' : 'We couldn’t join the group. Try again.'}
         </p>
       )}
-      <p role="status" hidden={!note}>{note}</p>
-      <button type="submit" disabled={join.isPending}>Join group</button>
+      <button type="submit" className="primary" disabled={join.isPending}><Icon name="check" />Join group</button>
     </form>
   )
 }
 
-function CreateGroup() {
+function CreateGroup({ onDone }: { onDone: (note: string) => void }) {
   const create = useCreateGroup()
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const form = event.currentTarget
-    create.mutate(String(new FormData(form).get('name')), { onSuccess: () => form.reset() })
+    create.mutate(String(new FormData(event.currentTarget).get('name')), { onSuccess: (group) => onDone(`You created ${group.name}.`) })
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h2>Teach a group</h2>
+    <form className="panel narrow" onSubmit={submit}>
       <label>
         Group name
-        <input name="name" required maxLength={80} pattern=".*\S.*" title="Enter a name" autoComplete="off" placeholder="Tuesday evening" />
+        <input name="name" required autoFocus maxLength={80} pattern=".*\S.*" title="Enter a name" autoComplete="off" placeholder="Tuesday evening" />
         <small>For a one-to-one student, use their name.</small>
       </label>
       {create.isError && <p className="error" role="alert">We couldn’t create the group. Try again.</p>}
-      <button type="submit" disabled={create.isPending}>Create group</button>
+      <button type="submit" className="primary" disabled={create.isPending}><Icon name="plus" />Create group</button>
     </form>
   )
 }

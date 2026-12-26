@@ -44,8 +44,45 @@ export function useProfile(userId: string) {
   return useQuery({
     queryKey: ['profile', userId],
     queryFn: async () => {
-      const { data } = await supabase.from('profiles').select('name').eq('id', userId).single().throwOnError()
-      return data
+      const [{ data }, { data: { session } }] = await Promise.all([
+        supabase.from('profiles').select('name, created_at').eq('id', userId).single().throwOnError(),
+        supabase.auth.getSession(),
+      ])
+      return { name: data.name, since: data.created_at, email: session?.user.email ?? '' }
+    },
+  })
+}
+
+export function useRename(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => supabase.from('profiles').update({ name }).eq('id', userId).throwOnError(),
+    onSuccess: () => Promise.all(['profile', 'groups'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
+/** A word they have practised. What the my_words function in the database returns, from A to Z. */
+export type MyWord = {
+  id: number
+  /** Null for a teacher's own word. */
+  wordId: string | null
+  term: string
+  pos: string | null
+  level: number | null
+  meaning: string
+  known: boolean
+  /** How long it now stays away between reviews. */
+  days: number
+  dueAt: string
+  addedAt: string
+}
+
+export function useMyWords(userId: string) {
+  return useQuery({
+    queryKey: ['my-words', userId],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('my_words').throwOnError()
+      return data as MyWord[]
     },
   })
 }

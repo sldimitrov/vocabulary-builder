@@ -4,7 +4,9 @@ import { keyOf, type Intro, type Round } from '../../supabase/functions/practice
 import { useFinish } from './lib/play.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
 import { posName } from './lib/words.ts'
-import { Finished, Marked, Quiz, Screen, Speak, Waiting } from './Play.tsx'
+import { Finished, Marked, Quiz, Screen, Waiting } from './Play.tsx'
+import { Icon } from './Icon.tsx'
+import { Speak } from './Speak.tsx'
 
 export function Practice() {
   const { round, turn, restart } = useRound('practice')
@@ -15,7 +17,7 @@ export function Practice() {
         <div className="finish">
           <h2>Nothing is due</h2>
           <p>New words from your teacher come up here, and words you’ve practised come back just before you’d forget them.</p>
-          <div className="buttons"><Link to="/" className="button">Back to home</Link></div>
+          <div className="buttons"><Link to="/" className="button"><Icon name="home" />Back to home</Link></div>
         </div>
       </Screen>
     )
@@ -84,8 +86,8 @@ function Introduce({ intro, count, failed, onLearn, onKnown }: { intro: Intro; c
           </dl>
         )}
         <div className="buttons">
-          <button type="button" className="primary" autoFocus onClick={onLearn}>Learn this word</button>
-          <button type="button" onClick={onKnown}>I know it already</button>
+          <button type="button" className="primary" autoFocus onClick={onLearn}><Icon name="plus" />Learn this word</button>
+          <button type="button" onClick={onKnown}><Icon name="check" />I know it already</button>
         </div>
       </article>
     </Screen>

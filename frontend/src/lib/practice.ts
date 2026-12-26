@@ -78,7 +78,7 @@ export function useSaveRound(round: string) {
     finish: async () => {
       await line.current
       const result = (await persist({ action: 'finish', round })) as Result
-      void client.invalidateQueries({ queryKey: ['practice-summary'] })
+      for (const key of ['practice-summary', 'my-words']) void client.invalidateQueries({ queryKey: [key] })
       return result
     },
   }

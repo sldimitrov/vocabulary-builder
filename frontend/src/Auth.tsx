@@ -1,6 +1,7 @@
 import type { AuthError } from '@supabase/supabase-js'
 import { useState, type SubmitEvent } from 'react'
 import { supabase } from './lib/supabase.ts'
+import { Icon } from './Icon.tsx'
 
 /** Supabase's own messages are written for developers. */
 function explain(error: AuthError): string {
@@ -90,7 +91,7 @@ export function Auth() {
             {joining && <small>At least 8 characters.</small>}
           </label>
           {error && <p className="error" role="alert">{error}</p>}
-          <button type="submit" className="primary" disabled={busy}>{joining ? 'Create account' : 'Sign in'}</button>
+          <button type="submit" className="primary" disabled={busy}><Icon name={joining ? 'plus' : 'next'} />{joining ? 'Create account' : 'Sign in'}</button>
           <p>
             {joining ? 'Already have an account?' : 'New here?'}{' '}
             <button type="button" className="link" onClick={() => switchTo(joining ? 'sign-in' : 'sign-up')}>

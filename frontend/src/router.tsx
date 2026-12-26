@@ -5,7 +5,9 @@ import { Home } from './Home.tsx'
 import { Layout } from './Layout.tsx'
 import { ListPage } from './ListPage.tsx'
 import { Match } from './Match.tsx'
+import { MyWords, type WordFilter } from './MyWords.tsx'
 import { Practice } from './Practice.tsx'
+import { Profile } from './Profile.tsx'
 import { Spelling } from './Spelling.tsx'
 import { Sprint } from './Sprint.tsx'
 import { WordPage } from './WordPage.tsx'
@@ -15,7 +17,7 @@ const root = createRootRouteWithContext<{ userId: string }>()({
   notFoundComponent: () => (
     <main>
       <h1>There’s nothing here</h1>
-      <p><Link to="/">Go to your groups</Link></p>
+      <p><Link to="/">Go to Home</Link></p>
     </main>
   ),
 })
@@ -84,12 +86,34 @@ const word = createRoute({
   },
 })
 
+const myWords = createRoute({
+  getParentRoute: () => root,
+  path: '/my-words',
+  validateSearch: ({ q, show, sort }: Record<string, unknown>): WordFilter => ({
+    ...(q ? { q: String(q) } : {}),
+    ...(show === 'learning' || show === 'known' ? { show } : {}),
+    ...(sort === 'new' ? { sort } : {}),
+  }),
+  component: function MyWordsRoute() {
+    const navigate = myWords.useNavigate()
+    return <MyWords userId={myWords.useRouteContext().userId} filter={myWords.useSearch()} onFilter={(search) => navigate({ search, replace: true, resetScroll: false })} />
+  },
+})
+
+const profile = createRoute({
+  getParentRoute: () => root,
+  path: '/profile',
+  component: function ProfileRoute() {
+    return <Profile userId={profile.useRouteContext().userId} />
+  },
+})
+
 const practice = createRoute({ getParentRoute: () => root, path: '/practice', component: Practice })
 const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', component: Sprint })
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, list, dictionary, word, practice, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, list, dictionary, word, myWords, profile, practice, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useWordSearch } from './lib/queries.ts'
 import { levelName, posName } from './lib/words.ts'
+import { Failed, Loader } from './Status.tsx'
 
 export function Dictionary({ query, onSearch }: { query: string; onSearch: (query: string) => void }) {
   const words = useWordSearch(query)
@@ -22,11 +23,9 @@ export function Dictionary({ query, onSearch }: { query: string; onSearch: (quer
       </label>
 
       {!query && <p>Type the start of any English word to see its meanings, synonyms and opposites.</p>}
-      {query && words.isPending && <p role="status">Searching…</p>}
+      {query && words.isPending && <Loader label="Searching" />}
       {words.isError && (
-        <p className="error" role="alert">
-          We couldn’t search the dictionary. <button type="button" className="link" onClick={() => words.refetch()}>Try again</button>
-        </p>
+        <Failed retry={() => words.refetch()}>We couldn’t search the dictionary.</Failed>
       )}
       {query && words.data?.length === 0 && (
         <p role="status">Nothing starts with “{query}”. Check the spelling, or try the basic form: “go” instead of “went”.</p>

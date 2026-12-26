@@ -1,17 +1,17 @@
 import { Link } from '@tanstack/react-router'
 import { useWord, type WordLink } from './lib/queries.ts'
 import { levelName, posName } from './lib/words.ts'
+import { Speak } from './Speak.tsx'
+import { Failed, Loader } from './Status.tsx'
 
 export function WordPage({ id }: { id: string }) {
   const word = useWord(id)
 
-  if (word.isPending) return <main><p role="status">Loading…</p></main>
+  if (word.isPending) return <main><Loader /></main>
   if (word.isError) {
     return (
       <main>
-        <p className="error" role="alert">
-          We couldn’t load this word. <button type="button" className="link" onClick={() => word.refetch()}>Try again</button>
-        </p>
+        <Failed retry={() => word.refetch()}>We couldn’t load this word.</Failed>
       </main>
     )
   }
@@ -28,7 +28,7 @@ export function WordPage({ id }: { id: string }) {
   return (
     <main className="word">
       <div>
-        <h1>{lemma}</h1>
+        <h1>{lemma} <Speak text={lemma} /></h1>
         <p className="pos">{posName(pos)}, {level ? `about ${levelName(level)}` : 'rare'}</p>
       </div>
       <ol className="senses">
