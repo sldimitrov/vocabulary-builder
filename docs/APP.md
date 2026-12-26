@@ -29,7 +29,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 
 ## Users, groups and access
 
-**Accounts.** Sign up with a name, email and password, as a student or a teacher. The name is visible to your teachers and students; the email is visible to nobody. A new account is confirmed through a link sent by email, and a forgotten password is replaced the same way, which signs the person out everywhere else.
+**Accounts.** Visitors start on a welcome page. Signing up has two steps: student or teacher, then a name, email and password. The name is visible to your teachers and students; the email is visible to nobody. A new account is confirmed through a link sent by email, and a forgotten password is replaced the same way, which signs the person out everywhere else.
 
 **Groups.** A teacher creates a group and teaches it. Everyone else joins with the code, as a student. Teachers can also join someone else's group to learn, and switching to student keeps the groups they already teach.
 
@@ -83,9 +83,11 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 
 ## Profile
 
-Name and level (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
+Name and level (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the guide for teachers, the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
 
 **The privacy notice** (`frontend/src/Legal.tsx`) says what's stored, who sees it and which companies help. Update it in the same change as anything that alters one of those.
+
+**The guide for teachers** (`frontend/src/Guide.tsx`) is one page, also when printed. It names buttons on the teacher's screens, so change them together.
 
 ## Learning and game rules
 

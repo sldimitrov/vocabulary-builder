@@ -1,7 +1,8 @@
-import { createRootRouteWithContext, createRoute, createRouter, Link } from '@tanstack/react-router'
+import { createRootRouteWithContext, createRoute, createRouter, Link, redirect } from '@tanstack/react-router'
 import { Dictionary } from './Dictionary.tsx'
 import { GroupPage } from './GroupPage.tsx'
 import { StudentPage } from './GroupProgress.tsx'
+import { Guide } from './Guide.tsx'
 import { Home } from './Home.tsx'
 import { ImportPage } from './ImportPage.tsx'
 import { Layout } from './Layout.tsx'
@@ -156,6 +157,11 @@ const stamps = createRoute({
   },
 })
 
+// Where people sign in. Once they have, there's only Home to show.
+const toHome = () => { throw redirect({ to: '/', replace: true }) }
+const signIn = createRoute({ getParentRoute: () => root, path: '/sign-in', beforeLoad: toHome })
+const signUp = createRoute({ getParentRoute: () => root, path: '/sign-up', beforeLoad: toHome })
+const guide = createRoute({ getParentRoute: () => root, path: '/guide', component: Guide })
 const privacy = createRoute({ getParentRoute: () => root, path: '/privacy', component: Privacy })
 const credits = createRoute({ getParentRoute: () => root, path: '/credits', component: Credits })
 const practice = createRoute({
@@ -180,7 +186,7 @@ const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', 
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, privacy, credits, practice, placement, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, signIn, signUp, guide, privacy, credits, practice, placement, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

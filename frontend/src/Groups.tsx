@@ -32,6 +32,7 @@ export function Groups({ userId, isTeacher }: { userId: string; isTeacher: boole
       <div className="buttons">
         {isTeacher && <button type="button" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="teach" />Create a group</button>}
         <button type="button" aria-expanded={adding === 'join'} onClick={() => open('join')}><Icon name="people" />Join a group</button>
+        {isTeacher && <Link to="/guide">Guide for teachers</Link>}
       </div>
       <p role="status" hidden={!note}>{note}</p>
       {adding === 'join' && <JoinGroup groups={groups.data} onDone={done} />}
