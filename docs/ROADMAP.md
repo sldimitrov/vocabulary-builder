@@ -15,7 +15,7 @@ For every idea, ask: **does it help a student remember a word next month?**
 | 5 ✓ | **Teacher's view** | The teacher sees who practised, how each word is going, and regular mistakes. Built and live. Still to try with a real teacher account | 4 |
 | 6 | **Own words** | Someone without a teacher takes the placement, adds words and gets new ones at their level. Built; the database and the practice function are live, the new screens go live with the next deploy | 4 |
 | 7 ✓ | **Games and rewards** | Sprint, Match and Spelling are built and live. So are XP, streak, ranks, quests and stamps. Still to try with a real student account | 4 |
-| 8 | **Ready for students** | The checklist below is done | D6, D8, D9 |
+| 8 | **Ready for students** | The checklist below is done | D8, D9 |
 
 The `D` numbers are open decisions in [PLAN.md](PLAN.md#decisions-open).
 
@@ -23,15 +23,15 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 
 ## Before real students join
 
-- [x] Emails reach students, and new accounts confirm theirs. Sent from Gmail for now
-- [ ] **Move emails to `staywords.app`** (D6)
+- [x] Emails reach students, and new accounts confirm theirs
+- [x] Emails come from `hello@staywords.app`
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
-- [ ] The app is published on Vercel with its two variables, and Supabase knows the address
+- [x] The app is published on Vercel at `staywords.app`, and Supabase knows the address
 - [x] Rename a group, remove a student, leave a group
 - [ ] Close a group, and give it a new join code
 - [ ] People can delete their account and their data, in place of the note on the profile
 - [x] Students are told what their teacher can see
-- [ ] A short privacy notice. Built; the owner still has to approve the text and say who runs the app and how to reach them
+- [ ] A short privacy notice. Built; it gives `hello@staywords.app` as the contact. The owner still has to approve the text and say who runs the app
 - [ ] Database backups, and keeping Supabase from pausing the project when it's quiet (D9)
 - [x] Credits for the word data, fonts and software, with the full licence texts (sources are in [PLAN.md](PLAN.md#word-data))
 

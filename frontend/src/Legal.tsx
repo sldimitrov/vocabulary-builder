@@ -29,7 +29,8 @@ export function Privacy() {
       <ul>
         <li><b>Supabase</b> stores the accounts and answers, in London in the United Kingdom.</li>
         <li><b>Vercel</b> delivers the app to your browser.</li>
-        <li><b>Google</b> (Gmail) sends our emails.</li>
+        <li><b>Resend</b> sends our emails to you.</li>
+        <li><b>Porkbun</b> and <b>Google</b> (Gmail) bring us the emails you write to us.</li>
       </ul>
       <p>These companies may also handle some information in other countries, such as the United States.</p>
 
@@ -46,7 +47,7 @@ export function Privacy() {
       <p>Staywords is for people aged 16 or over.</p>
 
       <h2 id="contact">Contact us</h2>
-      <p>Reply to the email you got from us when you signed up. Write from the address you sign in with, so we know the account is yours.</p>
+      <p>Write to <a href="mailto:hello@staywords.app">hello@staywords.app</a>. Use the address you sign in with, so we know the account is yours.</p>
     </main>
   )
 }

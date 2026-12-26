@@ -138,6 +138,7 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Own words come from the dictionary only, for now | Typed ones belong to a group today, so personal ones need more tables and access rules |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
 | 2026-12-26 | The app is called Staywords, at `staywords.app` (was half of D6) | It says what the app is for, and a quick search found no other app using it. Trademarks haven't been checked. The domain is registered at Porkbun |
+| 2026-12-26 | Resend sends the emails, from `hello@staywords.app` (was the rest of D6) | It replaces the Gmail stopgap. Supabase reaches it through custom SMTP, so no code changed. Emails to `hello@` are forwarded by Porkbun to the owner's Gmail. The Site URL in Supabase is `https://www.staywords.app`, because Vercel sends the plain address there |
 
 ## Decisions open
 
@@ -152,6 +153,3 @@ For a teacher who starts a new group for the next level. **Recommended: close it
 **D9. Keeping the database awake and backed up** *(before step 8)*
 On the free plan, Supabase pauses a project after about a week with little activity, and makes no backups. It emails a warning about a week before; a paused project can be resumed from the dashboard for up to a year, with its data. A few database requests a day are usually enough to stay awake.
 **Recommended: stay on the free plan while testing, and move to Pro ($25 a month) before real students join.** Pro never pauses and makes daily backups. A scheduled daily request would be free, but Supabase doesn't promise that it's enough, and there would still be no backups.
-
-**D6. Email service** *(before step 8)*
-Gmail is the stopgap: students see its address, and it has a daily limit. Now that the app has its domain, `staywords.app`, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.
