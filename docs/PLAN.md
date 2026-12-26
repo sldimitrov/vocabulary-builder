@@ -66,7 +66,7 @@ How access works:
 | [Princeton WordNet 3.0](https://wordnet.princeton.edu/) | How often each meaning is used, which decides the main one | WordNet licence |
 | [FrequencyWords](https://github.com/hermitdave/FrequencyWords), 2018 | How common a word is, which decides its level | CC BY-SA 4.0 |
 
-All three allow commercial use if they're credited; the dictionary screen does that. The last one also asks that a *published* copy of data made from it keeps the same licence. That's about the word data, not our code.
+All three allow commercial use if they're credited; the dictionary screen does that in short, and the credits page in full. The licence texts are in `frontend/public/licences/`. The one for software and fonts, `software.txt`, is written by `npm run build`, so its link doesn't work on the development server. The last one also asks that a *published* copy of data made from it keeps the same licence. That's about the word data, not our code.
 
 - **Levels** come from how common a word is, not from an official list. New words get too high a level: "smartphone" is C2, because the list is from 2018.
 - **Worth teaching** leaves out rare words, names, grammar words, phrases, rude words and a word's rare uses.
@@ -141,6 +141,10 @@ Teachers can already bring their own translations. Dictionary words are still ex
 
 **D8. What closing a group does** *(before step 8)*
 For a teacher who starts a new group for the next level. **Recommended: close it, but keep everything.** Nobody can join, its unstarted words stop, words already started keep coming back, everyone can still look at it, and the teacher can reopen it. Needs a `closed_at` column on `groups` and changed access rules. Deleting is simpler, but also erases the group's own words and every answer given on them.
+
+**D9. Keeping the database awake and backed up** *(before step 8)*
+On the free plan, Supabase pauses a project after about a week with little activity, and makes no backups. It emails a warning about a week before; a paused project can be resumed from the dashboard for up to a year, with its data. A few database requests a day are usually enough to stay awake.
+**Recommended: stay on the free plan while testing, and move to Pro ($25 a month) before real students join.** Pro never pauses and makes daily backups. A scheduled daily request would be free, but Supabase doesn't promise that it's enough, and there would still be no backups.
 
 **D6. Email service** *(before step 8)*
 Gmail is the stopgap: students see its address, and it has a daily limit. Once the app has a name and a domain, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.

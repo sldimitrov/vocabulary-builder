@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Round } from '../../supabase/functions/practice/rules.ts'
 import { useFinish } from './lib/play.ts'
+import { playAnswer } from './lib/sound.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
 import { Finished, Marked, Score, Screen, Waiting } from './Play.tsx'
 
@@ -50,6 +51,7 @@ function MatchRound({ round, again }: { round: Round; again: () => void }) {
     if (!picked || picked.side === tile.side) return setPicked(picked?.key === tile.key ? null : tile)
     setPicked(null)
     const [left, right] = tile.side === 'left' ? [tile, picked] : [picked, tile]
+    playAnswer(left.position === right.position)
     if (left.position === right.position) {
       setDone(new Set(done).add(left.position))
       setSaid(`${left.text} and ${right.text} match`)

@@ -5,6 +5,7 @@ import { StudentPage } from './GroupProgress.tsx'
 import { Home } from './Home.tsx'
 import { ImportPage } from './ImportPage.tsx'
 import { Layout } from './Layout.tsx'
+import { Credits, Privacy } from './Legal.tsx'
 import { ListPage } from './ListPage.tsx'
 import { Match } from './Match.tsx'
 import { MyWords, type WordFilter } from './MyWords.tsx'
@@ -154,12 +155,14 @@ const stamps = createRoute({
   },
 })
 
+const privacy = createRoute({ getParentRoute: () => root, path: '/privacy', component: Privacy })
+const credits = createRoute({ getParentRoute: () => root, path: '/credits', component: Credits })
 const practice = createRoute({ getParentRoute: () => root, path: '/practice', component: Practice })
 const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', component: Sprint })
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, privacy, credits, practice, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

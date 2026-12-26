@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { multiplier, SPRINT_SECONDS, type Round } from '../../supabase/functions/practice/rules.ts'
 import { useFinish, useOptionKeys } from './lib/play.ts'
+import { playAnswer } from './lib/sound.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
 import { Finished, Marked, Meter, Options, Score, Screen, Waiting, type Missed } from './Play.tsx'
 import { Icon } from './Icon.tsx'
@@ -65,6 +66,7 @@ function SprintRound({ round, again }: { round: Round; again: () => void }) {
   const choose = (option: string) => {
     if (over || given !== null) return
     setGiven(option)
+    playAnswer(option === question.answer)
     save.answer(at, option)
     if (option === question.answer) {
       setScore(score + 10 * multiplier(run))

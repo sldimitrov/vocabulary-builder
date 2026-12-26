@@ -38,8 +38,9 @@ export function Profile({ userId }: { userId: string }) {
         </div>
         <div className="note">
           <h3><Icon name="bin" />Deleting your account</h3>
-          <p>You’ll be able to delete your account here, along with your words, answers and scores. That isn’t ready yet.</p>
+          <p>You can’t do this here yet. Until then, <Link to="/privacy" hash="contact">ask us</Link>, and we’ll delete your account, answers and scores.</p>
         </div>
+        <p><small><Link to="/privacy">Privacy notice</Link> · <Link to="/credits">Credits and licences</Link></small></p>
       </section>
     </main>
   )

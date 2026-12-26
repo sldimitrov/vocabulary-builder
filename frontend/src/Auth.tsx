@@ -123,6 +123,8 @@ export function Auth() {
             </label>
           )}
           {mode === 'sign-in' && <div><button type="button" className="link" onClick={() => switchTo('forgot')}>Forgot your password?</button></div>}
+          {/* In a new tab, so the form stays filled in. */}
+          {joining && <p><small>For people aged 16 or over. Our <a href="/privacy" target="_blank">privacy notice</a> says what we keep and who sees it.</small></p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" className="primary" disabled={busy}><Icon name={joining ? 'plus' : 'next'} />{joining ? 'Create account' : forgot ? 'Send link' : 'Sign in'}</button>
           <p>

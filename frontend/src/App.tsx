@@ -3,9 +3,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Auth, NewPassword } from './Auth.tsx'
+import { Credits, Privacy, PublicPage } from './Legal.tsx'
 import { openedLink, supabase } from './lib/supabase.ts'
 import { createAppRouter } from './router.tsx'
 import { Loader } from './Status.tsx'
+
+/** The addresses that work without an account. */
+const PUBLIC_PAGES: Record<string, typeof Privacy> = { '/privacy': Privacy, '/credits': Credits }
 
 export default function App() {
   // undefined until we know whether someone is already signed in
@@ -23,7 +27,8 @@ export default function App() {
   }, [client])
 
   if (session === undefined) return <Loader />
-  if (!session) return <Auth />
+  const page = PUBLIC_PAGES[window.location.pathname]
+  if (!session) return page ? <PublicPage page={page} /> : <Auth />
   if (resetting) return <NewPassword email={session.user.email ?? ''} onDone={() => setResetting(false)} />
   return <Pages userId={session.user.id} />
 }

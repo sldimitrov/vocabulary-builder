@@ -75,11 +75,14 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 - Words stay in the queue after a list's date and keep coming back. A group's own words stop when the person leaves the group.
 - **Every answer is recorded:** person, word, question type, right or wrong, and when. Statistics and regular mistakes depend on it.
 - **Typed answers** are filled in letter by letter: the first letter is given, with a box for each of the others.
+- **Right and wrong answers have a short sound**, in practice and every game. The button at the top right turns sounds off, and the device remembers it.
 - **My words** shows a person every word they've practised, split into learning and known. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
 
 ## Profile
 
-Name (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It tells people that deleting their account isn't possible yet; replace that note when it is.
+Name (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
+
+**The privacy notice** (`frontend/src/Legal.tsx`) says what's stored, who sees it and which companies help. Update it in the same change as anything that alters one of those.
 
 ## Learning and game rules
 
