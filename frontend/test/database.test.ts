@@ -1,0 +1,114 @@
+// Runs the real migrations on a throwaway Postgres in memory and checks who can see and do what.
+import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { before, test } from 'node:test'
+
+const migrations = join(import.meta.dirname, '..', '..', 'supabase', 'migrations')
+const db = new PGlite({ extensions: { pgcrypto } })
+
+const people = {
+  tina: '00000000-0000-0000-0000-000000000001', // teaches
+  sam: '00000000-0000-0000-0000-000000000002', // student of Tina
+  sue: '00000000-0000-0000-0000-000000000003', // student of Tina
+  olga: '00000000-0000-0000-0000-000000000004', // teaches someone else
+}
+type Person = keyof typeof people
+type Group = { id: string; name: string; join_code: string }
+let group: Group
+
+/** Runs one statement the way Supabase does for a signed-in person, or for a visitor when `who` is null. */
+function as<T>(who: Person | null, sql: string, params: unknown[] = []): Promise<T[]> {
+  return db.transaction(async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: who && people[who] })])
+    await tx.exec(`set local role ${who ? 'authenticated' : 'anon'}`)
+    return (await tx.query<T>(sql, params)).rows
+  })
+}
+const names = async (who: Person) => (await as<{ name: string }>(who, 'select name from profiles order by name')).map((p) => p.name)
+
+before(async () => {
+  // The parts of Supabase the migrations rely on, including its broad default grants.
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema extensions; create extension pgcrypto schema extensions;
+    create schema auth;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as
+      $$ select (nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid $$;
+    grant usage on schema auth, public to anon, authenticated;
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant execute on functions to anon, authenticated;
+  `)
+  for (const file of readdirSync(migrations).sort()) await db.exec(readFileSync(join(migrations, file), 'utf8'))
+  for (const [name, id] of Object.entries(people)) {
+    await db.query('insert into auth.users values ($1, $2)', [id, { name }])
+  }
+  group = (await as<Group>('tina', "select * from create_group('  Tuesday group ')"))[0]!
+  await as('olga', "select * from create_group('Other group')")
+  for (const student of ['sam', 'sue'] as const) await as(student, 'select * from join_group($1)', [group.join_code])
+})
+
+test('signing up creates a profile, even without a usable name', async () => {
+  const id = '00000000-0000-0000-0000-000000000009'
+  await db.query('insert into auth.users values ($1, $2)', [id, { name: '   ' }])
+  assert.deepEqual((await db.query('select name from profiles where id = $1', [id])).rows, [{ name: 'New learner' }])
+})
+
+test('whoever creates a group is its teacher, and gets a clear join code', async () => {
+  assert.equal(group.name, 'Tuesday group')
+  assert.match(group.join_code, /^[A-HJ-NP-Z2-9]{8}$/)
+  assert.deepEqual(await as('tina', 'select role from memberships where user_id = auth.uid()'), [{ role: 'teacher' }])
+})
+
+test('join codes work in lower case and with spaces or dashes; wrong ones are refused', async () => {
+  const typed = ` ${group.join_code.slice(0, 4).toLowerCase()}-${group.join_code.slice(4)} `
+  assert.equal((await as<Group>('sam', 'select * from join_group($1)', [typed]))[0]!.id, group.id)
+  await assert.rejects(as('sam', "select * from join_group('NOPE')"), /No group has that code/)
+})
+
+test('a teacher who uses their own code stays the teacher', async () => {
+  await as('tina', 'select * from join_group($1)', [group.join_code])
+  assert.deepEqual(await as('tina', 'select role from memberships where user_id = auth.uid()'), [{ role: 'teacher' }])
+})
+
+test('teachers see their students; students see their teacher but not each other; outsiders see nobody', async () => {
+  assert.deepEqual(await names('tina'), ['sam', 'sue', 'tina'])
+  assert.deepEqual(await names('sam'), ['sam', 'tina'])
+  assert.deepEqual(await names('olga'), ['olga'])
+  assert.deepEqual(await as('olga', 'select name from groups'), [{ name: 'Other group' }])
+})
+
+test('nobody can add or promote themselves', async () => {
+  const add = "insert into memberships (group_id, user_id, role) values ($1, auth.uid(), 'teacher')"
+  await assert.rejects(as('olga', add, [group.id]), /permission denied/)
+  await assert.rejects(as('sam', "update memberships set role = 'teacher'"), /permission denied/)
+})
+
+test('people change only their own name, and only teachers rename a group', async () => {
+  await as('sam', "update profiles set name = 'Samuel'")
+  assert.deepEqual(await names('tina'), ['Samuel', 'sue', 'tina'])
+  await as('sam', "update groups set name = 'Hacked'")
+  assert.deepEqual(await as('tina', 'select name from groups'), [{ name: 'Tuesday group' }])
+  await as('tina', "update groups set name = 'Wednesday group'")
+  assert.deepEqual(await as('sam', 'select name from groups'), [{ name: 'Wednesday group' }])
+  await assert.rejects(as('tina', "update groups set join_code = 'AAAA'"), /permission denied/)
+})
+
+test('students can leave, teachers can remove students, and nobody can remove the teacher', async () => {
+  await as('sam', 'delete from memberships')
+  assert.deepEqual(await names('tina'), ['sue', 'tina'])
+  await as('olga', "delete from memberships where role = 'student'")
+  assert.deepEqual(await names('tina'), ['sue', 'tina'])
+  await as('tina', 'delete from memberships')
+  assert.deepEqual(await names('tina'), ['tina'])
+  assert.deepEqual(await names('sue'), ['sue'])
+})
+
+test('visitors who are not signed in get nothing', async () => {
+  for (const table of ['profiles', 'groups', 'memberships']) await assert.rejects(as(null, `select * from ${table}`), /permission denied/)
+  await assert.rejects(as(null, "select * from create_group('x')"), /permission denied/)
+  await assert.rejects(as(null, "select * from join_group('x')"), /permission denied/)
+})

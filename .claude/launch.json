@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "app", "runtimeExecutable": "node", "runtimeArgs": ["experiment/server/index.ts"], "port": 8787 },
+    { "name": "frontend", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "frontend", "--", "--strictPort"], "port": 5173 }
+  ]
+}
