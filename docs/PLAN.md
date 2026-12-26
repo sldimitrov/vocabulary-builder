@@ -29,7 +29,7 @@ The browser talks to the database directly, except for practice and games (see b
 | `senses` | Which meanings a word has, the main one first |
 | `relations` | Similar and opposite meanings |
 | `lists` | A group's word lists: title and the day to know them by |
-| `custom_words` | A group's own words and phrases, with an explanation |
+| `custom_words` | A group's own words and phrases, with an explanation or a translation |
 | `list_items` | What's on a list: a dictionary word in one meaning, or a custom word |
 | `cards` | One word in one person's practice, with when it's due |
 | `rounds` | One session or game, and its score. Its questions are dropped when it ends |
@@ -40,6 +40,7 @@ How access works:
 - Memberships are added only by the functions `create_group` and `join_group`, so nobody can make themselves the teacher of someone else's group. `create_group` refuses anyone whose profile doesn't say teacher. `is_teacher` only decides that and what the app shows: **never use it to give access to a group**, because people can switch it themselves. Supabase's security check warns about these two functions; that's expected.
 - Policies ask `private.my_groups(role)` which groups the person is in. Reuse it for new tables that belong to a group.
 - Lists, their words and custom words carry a `group_id`: members read, the teacher changes. `list_items` has to match the group of both its list and its custom word, so groups can't be mixed.
+- `import_lists` turns a pasted table into lists, all or nothing. It runs with the caller's own rights, so the policies above decide. `frontend/src/lib/paste.ts` reads the table in the browser.
 - Everyone signed in can read the dictionary, and nobody can change it from the app. The app reads it through `search_words` and `word_details`.
 
 ## Practice and games
@@ -90,7 +91,7 @@ For a new edition, change the address and checksum in `build.mts`. Meaning ids s
 
 A change to the practice function is deployed separately, also after the owner approves. When it needs a database change, that goes first.
 
-The dashboard is for looking, not for changing the structure.
+The dashboard is for looking, not for changing the structure. The exception is emails: their text is pasted in under Authentication, Emails. Keep a copy in `supabase/templates/`. **Leave the person's name out of them**: anyone can sign up with someone else's address and put a message in the name.
 
 ## Frontend conventions
 
@@ -126,6 +127,8 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | The frontend is hosted on Vercel (was half of D6) | The owner's choice. `frontend/vercel.json` sends every address to the app. The project's root directory is `frontend`, and files outside it must stay included, because the app shares `rules.ts` with the practice function |
 | 2026-12-26 | People say at sign-up whether they teach, and can switch in their profile | Students were confused by being able to create groups. Someone who picks wrong can fix it themselves |
 | 2026-12-26 | Teachers see a "ready" status, not only "known" (was D3) | "Known" takes weeks, too slow for "by Thursday" |
+| 2026-12-26 | Teachers paste word tables, and see a preview before anything is saved | The first teacher's material is a table of 617 pairs. Pasting needs no dependency or service; file upload can use the same preview later |
+| 2026-12-26 | A teacher's translation is saved as the explanation of the group's own word (part of D4) | No new tables, and no wrong guesses: matching her words to dictionary meanings by their Bulgarian found 358 of 530, some of them wrong |
 | 2026-12-26 | A Gmail account sends the emails for now, through custom SMTP in Supabase | There's no name or domain yet, and Resend only reaches students with a domain. Only Supabase settings change when that's decided (D6) |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
 
@@ -133,8 +136,11 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 
 The owner decides these. Each is due before the roadmap step it names.
 
-**D4. Translations** *(once we know the first students)*
-A2 students struggle with definitions in English. It depends on the students' first language, which we don't know yet, and that language's word data would be needed too.
+**D4. Translations of dictionary words** *(when a teacher needs them)*
+Teachers can already bring their own translations. Dictionary words are still explained in English, which is too hard at A1. The first teacher's material is in Bulgarian; the experiment used the BulTreeBank WordNet (CC BY 3.0) for it, which numbers its meanings differently from our dictionary.
+
+**D8. What closing a group does** *(before step 8)*
+For a teacher who starts a new group for the next level. **Recommended: close it, but keep everything.** Nobody can join, its unstarted words stop, words already started keep coming back, everyone can still look at it, and the teacher can reopen it. Needs a `closed_at` column on `groups` and changed access rules. Deleting is simpler, but also erases the group's own words and every answer given on them.
 
 **D6. Email service** *(before step 8)*
 Gmail is the stopgap: students see its address, and it has a daily limit. Once the app has a name and a domain, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.

@@ -1,6 +1,7 @@
 // How a group is doing. Only its teacher sees these.
 import { Link } from '@tanstack/react-router'
 import { Fragment } from 'react'
+import { RemoveStudent } from './GroupSettings.tsx'
 import { Icon, type IconName } from './Icon.tsx'
 import { dayAgo, today, weekday } from './lib/dates.ts'
 import {
@@ -166,7 +167,7 @@ function Key() {
 }
 
 /** One student, for their teacher. */
-export function StudentPage({ groupId, studentId, userId }: { groupId: string; studentId: string; userId: string }) {
+export function StudentPage({ groupId, studentId, userId, onRemoved }: { groupId: string; studentId: string; userId: string; onRemoved: () => void }) {
   const groups = useGroups(userId)
   const progress = useGroupProgress(groupId)
 
@@ -201,24 +202,29 @@ export function StudentPage({ groupId, studentId, userId }: { groupId: string; s
       {STATES.map((state) => {
         const here = words.filter((w) => stateOf(student, w.key) === state)
         if (here.length === 0) return null
+        const cards = (
+          <ul className="troubles">
+            {here.map((word) => {
+              const cell = student.words[word.key]
+              return (
+                <li key={word.key}>
+                  <Word word={word} />
+                  {!!cell?.misses && <p>{mistakeCount(cell.misses)} in 30 days</p>}
+                  {cell && <Mistakes mistakes={cell.mistakes} />}
+                </li>
+              )
+            })}
+          </ul>
+        )
         return (
           <section key={state} className="section" aria-labelledby={`state-${state}`}>
             <h2 id={`state-${state}`} className="state"><Mark state={state} />{LABELS[state].label}<small>{here.length}</small></h2>
-            <ul className="troubles">
-              {here.map((word) => {
-                const cell = student.words[word.key]
-                return (
-                  <li key={word.key}>
-                    <Word word={word} />
-                    {!!cell?.misses && <p>{mistakeCount(cell.misses)} in 30 days</p>}
-                    {cell && <Mistakes mistakes={cell.mistakes} />}
-                  </li>
-                )
-              })}
-            </ul>
+            {/* A pasted table can bring hundreds of words that nobody has started. */}
+            {state === 'new' && here.length > 12 ? <details><summary>Show the words</summary>{cards}</details> : cards}
           </section>
         )
       })}
+      <RemoveStudent group={group} student={{ id: studentId, name: nameOf(group, studentId) }} onDone={onRemoved} />
     </main>
   )
 }

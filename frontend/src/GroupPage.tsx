@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { SubmitEvent } from 'react'
 import { RegularMistakes, StudentsProgress } from './GroupProgress.tsx'
+import { LeaveGroup, RenameGroup } from './GroupSettings.tsx'
 import { JoinCode } from './JoinCode.tsx'
 import { useCreateList, useGroups } from './lib/queries.ts'
 import { ListFields } from './ListFields.tsx'
@@ -9,7 +10,7 @@ import { Icon } from './Icon.tsx'
 import { Failed, Loader } from './Status.tsx'
 import { TeacherSees } from './TeacherSees.tsx'
 
-export function GroupPage({ id, userId, openList }: { id: string; userId: string; openList: (id: string) => void }) {
+export function GroupPage({ id, userId, openList, onLeft }: { id: string; userId: string; openList: (id: string) => void; onLeft: () => void }) {
   const groups = useGroups(userId)
   const group = groups.data?.find((g) => g.id === id)
 
@@ -58,6 +59,7 @@ export function GroupPage({ id, userId, openList }: { id: string; userId: string
           </section>
         </div>
       )}
+      {group.teaching ? <RenameGroup key={group.id} group={group} /> : <LeaveGroup key={group.id} group={group} userId={userId} onDone={onLeft} />}
     </main>
   )
 }
@@ -77,6 +79,7 @@ function NewList({ groupId, openList }: { groupId: string; openList: (id: string
       <ListFields />
       {create.isError && <p className="error" role="alert">We couldn’t create the list. Try again.</p>}
       <button type="submit" className="primary" disabled={create.isPending}><Icon name="plus" />Create and add words</button>
+      <Link to="/groups/$groupId/import" params={{ groupId }} className="button"><Icon name="list" />Paste a word table</Link>
     </form>
   )
 }

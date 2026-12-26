@@ -24,7 +24,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 | **List** | Words a teacher gives a group, with or without a date |
 | **Card** | One word in one person's practice, with when it's due |
 | **Known** | A card whose gap between reviews has reached 21 days |
-| **Ready** | Right in two kinds of question on two different days, with no mistake since. A group's own words are always typed, so for those two different days are enough |
+| **Ready** | Right in two kinds of question on two different days, with no mistake since. A group's own words also count as ready when they were typed right on two different days, because without a translation they can only be typed |
 
 ## Users, groups and access
 
@@ -45,15 +45,20 @@ A free tool that gets students to **practise between lessons**, using their own 
 
 A student's **own words stay private** from the teacher, and students are told what the teacher can see when they join and on the group's page.
 
-Not possible yet: deleting a group, changing its code, or a teacher leaving it. A removed student can rejoin with the old code.
+Someone who leaves or is removed keeps their account. They stop getting the group's words, and the teacher stops seeing their progress. Joining again brings both back.
+
+Not possible yet: closing or deleting a group, changing its code, or a teacher leaving it. A removed student can rejoin with the old code.
 
 ## Lists
 
 - A list goes to the whole group, with a date to know it by, or without one.
 - Words come from our dictionary, where the teacher picks the right meaning. Teachers can also add their own words and phrases, with their own explanation. These belong to the group, so they can be used again in later lists.
+- **Pasting a word table** makes one list per topic. The teacher copies it from Word, Excel, Google Docs or a PDF, checks every pair, picks the topics and can rename them. Each pair becomes one of the group's own words; one that's already there is used again. Repeated words and verb forms ("go – went") are left out, and the teacher sees which lines were.
 - Students see a list, and every change to it, right away. There are no drafts.
 - Deleting a list keeps the group's own words.
-- Custom entries are always typed, from the explanation or from a gap in the example, because we have no synonyms or safe wrong answers for them.
+- A group's own words are typed, from the explanation or from a gap in the example, because we have no synonyms or safe wrong answers for them.
+- **Translations** can also be chosen, in both directions. An explanation that starts in another alphabet, such as "маса" for "table", counts as a translation. Wrong options are the group's other translated words, never one that shares a translation ("чаша" is both "glass" and "cup") or is close in meaning. With fewer than three that fit, the word is typed.
+- In "flat / apartment" either word is right: a typed question asks for one of them, and its first letter shows which.
 - Everyone gets the same list. Someone who says they already know a word is asked about it less often.
 
 ## What the teacher sees
@@ -83,7 +88,7 @@ These start out **identical to the experiment**. For what's built, `supabase/fun
 | Rule | In short | Defined in |
 | --- | --- | --- |
 | When a word comes back | Right: after 1 day, 3 days, then about 2.3 times longer. Wrong: after 10 minutes. Answering early changes nothing | `supabase/functions/practice/schedule.ts` |
-| Questions | Meaning, word from definition, synonym, opposite, fill the gap, translation, spelling. Wrong options never relate to the right answer | `supabase/functions/practice/questions.ts`. Translation *(not built)*: `experiment/server/questions.ts` |
+| Questions | Meaning, word from definition, synonym, opposite, fill the gap, spelling. A teacher's translations are asked as meaning and word. Wrong options never relate to the right answer | `supabase/functions/practice/questions.ts`. Translating dictionary words *(not built)*: `experiment/server/questions.ts` |
 | Lessons | 5 new words, two questions each. A miss comes back once at the end | `supabase/functions/practice/practice.ts`, `frontend/src/Play.tsx` |
 | Placement and level *(not built)* | Tap known words out of 48, which sets a level that decides the new words offered | `experiment/web/src/placement.tsx` |
 | Games | Synonym Sprint, Match, Spelling | `supabase/functions/practice/rules.ts` and `practice.ts` |

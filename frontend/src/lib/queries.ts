@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { byUrgency, today } from './dates.ts'
+import type { Topic } from './paste.ts'
 import type { GroupProgress } from './progress.ts'
 import { rewardsFrom, type Activity } from './rewards.ts'
 import { supabase } from './supabase.ts'
@@ -176,6 +177,24 @@ export function useJoinGroup() {
   })
 }
 
+export function useRenameGroup(id: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => supabase.from('groups').update({ name }).eq('id', id).throwOnError(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['groups'] }),
+  })
+}
+
+/** A teacher takes a student out, or a student leaves. */
+export function useRemoveStudent(groupId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (userId: string) => supabase.from('memberships').delete().eq('group_id', groupId).eq('user_id', userId).throwOnError(),
+    // Practice, word counts and progress all change. Not waited for: the screen it was done on is about to close.
+    onSuccess: () => { void client.invalidateQueries() },
+  })
+}
+
 // Lists -----------------------------------------------------------------------------------------
 
 export function useLists(groupId: string) {
@@ -184,11 +203,14 @@ export function useLists(groupId: string) {
     queryFn: async () => {
       const { data } = await supabase
         .from('lists')
-        .select('id, title, due_on, list_items (id)')
+        .select('id, title, due_on, created_at, list_items (id)')
         .eq('group_id', groupId)
         .order('created_at', { ascending: false })
         .throwOnError()
+      // Lists that were pasted together have the same time, and stay in the order they were pasted.
+      const first = (list: { list_items: { id: number }[] }) => Math.min(...list.list_items.map((item) => item.id))
       return data
+        .sort((a, b) => (a.created_at === b.created_at ? first(a) - first(b) : 0))
         .map((list) => ({ id: list.id, title: list.title, dueOn: list.due_on, words: list.list_items.length }))
         .sort((a, b) => byUrgency(a, b))
     },
@@ -248,6 +270,15 @@ export function useCreateList(groupId: string) {
       return data
     },
     onSuccess: () => client.invalidateQueries({ queryKey: ['lists', groupId] }),
+  })
+}
+
+/** Makes one list per topic, or none at all when something goes wrong. */
+export function useImportLists(groupId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (topics: Topic[]) => supabase.rpc('import_lists', { group_id: groupId, topics }).throwOnError(),
+    onSuccess: () => Promise.all(['lists', 'custom-words', 'progress'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })
 }
 

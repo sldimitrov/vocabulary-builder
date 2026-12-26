@@ -3,6 +3,7 @@ import { Dictionary } from './Dictionary.tsx'
 import { GroupPage } from './GroupPage.tsx'
 import { StudentPage } from './GroupProgress.tsx'
 import { Home } from './Home.tsx'
+import { ImportPage } from './ImportPage.tsx'
 import { Layout } from './Layout.tsx'
 import { ListPage } from './ListPage.tsx'
 import { Match } from './Match.tsx'
@@ -42,6 +43,7 @@ const group = createRoute({
         id={group.useParams().groupId}
         userId={group.useRouteContext().userId}
         openList={(listId) => navigate({ to: '/lists/$listId', params: { listId } })}
+        onLeft={() => navigate({ to: '/', replace: true })}
       />
     )
   },
@@ -51,7 +53,33 @@ const student = createRoute({
   getParentRoute: () => root,
   path: '/groups/$groupId/students/$studentId',
   component: function StudentRoute() {
-    return <StudentPage {...student.useParams()} userId={student.useRouteContext().userId} />
+    const navigate = student.useNavigate()
+    const { groupId, studentId } = student.useParams()
+    return (
+      <StudentPage
+        key={studentId}
+        groupId={groupId}
+        studentId={studentId}
+        userId={student.useRouteContext().userId}
+        onRemoved={() => navigate({ to: '/groups/$groupId', params: { groupId }, replace: true })}
+      />
+    )
+  },
+})
+
+const importLists = createRoute({
+  getParentRoute: () => root,
+  path: '/groups/$groupId/import',
+  component: function ImportRoute() {
+    const navigate = importLists.useNavigate()
+    const { groupId } = importLists.useParams()
+    return (
+      <ImportPage
+        groupId={groupId}
+        userId={importLists.useRouteContext().userId}
+        onDone={() => navigate({ to: '/groups/$groupId', params: { groupId }, replace: true })}
+      />
+    )
   },
 })
 
@@ -131,7 +159,7 @@ const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', 
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, student, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

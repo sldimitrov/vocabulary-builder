@@ -10,7 +10,7 @@ For every idea, ask: **does it help a student remember a word next month?**
 | --- | --- | --- | --- |
 | 1 ✓ | Sign-up, sign-in, creating and joining groups | Built. Still to try with two real accounts | |
 | 2 ✓ | **Dictionary** in the new app | A signed-in person can search a word and see its meanings. Built and live. Still to try with a real account | |
-| 3 ✓ | **Lists** | A teacher adds dictionary and custom words to a group, with or without a date, and students see them. Built and live. Still to try with real accounts | 2 |
+| 3 ✓ | **Lists** | A teacher adds dictionary and custom words to a group, with or without a date, and students see them. Built and live. Still to try with real accounts. Pasting a word table is live in Supabase; its screens still have to be deployed | 2 |
 | 4 ✓ | **Practice** | A student does a 3-minute session on listed words; every answer is recorded, and words come back on schedule. Built and live. So is My words. Both still to try with a real student account | 3 |
 | 5 ✓ | **Teacher's view** | The teacher sees who practised, how each word is going, and regular mistakes. Built and live. Still to try with a real teacher account | 4 |
 | 6 | **Own words** | Someone without a teacher takes the placement, adds words and gets new ones at their level | 4 |
@@ -27,7 +27,8 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 - [ ] **Move emails to the app's own domain** (D6), once it has a name
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [ ] The app is published on Vercel with its two variables, and Supabase knows the address
-- [ ] Group page: rename, remove a student, leave, new join code, delete
+- [x] Rename a group, remove a student, leave a group
+- [ ] Close a group, and give it a new join code
 - [ ] People can delete their account and their data, in place of the note on the profile
 - [x] Students are told what their teacher can see
 - [ ] A short privacy notice
