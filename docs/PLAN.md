@@ -49,7 +49,7 @@ How access works:
 - It picks the words, builds the questions, judges each answer, moves the word's schedule and works out the score. The browser only sends what was tapped or typed, so nobody can send in a made-up score.
 - The right answers do travel to the browser with the questions, so that play reacts at once. A student who digs in the browser's tools could read them.
 - `index.ts` checks who is asking. It uses the secret key, which skips the access rules, so every database function it calls gets that person's id.
-- `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`.
+- `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`, and My words comes from `my_words`. Both only ever return the caller's own; Supabase's security check warns about them, as expected.
 - `rules.ts` is shared with the browser. Keep it free of imports.
 - `practice.test.ts` plays whole rounds against the in-memory database. After changing `index.ts`, also run `deno check` on it.
 
@@ -97,6 +97,7 @@ The dashboard is for looking, not for changing the structure.
 - Rounds go through `src/lib/practice.ts`, which saves answers in the background and tries again when the connection drops.
 - No axios: supabase-js already sends the requests and attaches the sign-in token.
 - One stylesheet, `src/index.css`, with the colours as variables for light and dark.
+- Icons are our own, in `src/Icon.tsx`. A screen that's loading shows `Loader`, part of one `Dots`, and a failed load `Failed`, all from `src/Status.tsx`.
 - Errors are shown as plain sentences that say what to do next.
 
 ## Trying things out
@@ -120,6 +121,7 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Students see lists right away, without drafts | Nothing for the teacher to forget |
 | 2026-12-26 | Word data is built in the app, from Open English WordNet | The experiment's data was from 2006 and missed modern words, and the experiment will be deleted after the MVP |
 | 2026-12-26 | TanStack Router (was D5) | Checks links and parameters with types, and fits TanStack Query |
+| 2026-12-26 | The frontend is hosted on Vercel (was half of D6) | The owner's choice. `frontend/vercel.json` sends every address to the app. The project's root directory is `frontend`, and files outside it must stay included, because the app shares `rules.ts` with the practice function |
 
 ## Decisions open
 
@@ -133,5 +135,9 @@ The owner decides these. Each is due before the roadmap step it names.
 **D4. Translations** *(once we know the first students)*
 A2 students struggle with definitions in English. It depends on the students' first language, which we don't know yet, and that language's word data would be needed too.
 
-**D6. Hosting and email** *(before step 8)*
-Where the frontend is published, and which service sends sign-up and password emails. Supabase's built-in email is only for trying things out.
+**D6. Email service** *(before step 8)*
+Which service sends sign-up and password emails. Supabase's built-in email is only for trying things out.
+
+**D7. Where XP, quests and stamps are kept** *(before rewards, step 7)*
+- a) Work them out from `answers` and `rounds` each time. No new tables, past practice counts, and a changed rule changes everyone's past rewards. **Recommended**
+- b) Store them in new tables as they're earned. Rewards never change afterwards, but there's more to keep in step, and past practice has to be filled in

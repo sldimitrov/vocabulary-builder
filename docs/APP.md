@@ -61,6 +61,12 @@ Not possible yet: deleting a group, changing its code, or a teacher leaving it. 
 - A session takes about **3 minutes**: up to 5 new words, shown first and then asked in two ways, and words that are due, up to 15 questions together.
 - Words stay in the queue after a list's date and keep coming back. A group's own words stop when the person leaves the group.
 - **Every answer is recorded:** person, word, question type, right or wrong, and when. Statistics and regular mistakes depend on it.
+- **Typed answers** are filled in letter by letter: the first letter is given, with a box for each of the others.
+- **My words** shows a person every word they've practised, split into learning and known. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
+
+## Profile
+
+Name (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It tells people that deleting their account isn't possible yet; replace that note when it is.
 
 ## Learning and game rules
 
@@ -83,6 +89,7 @@ Until there's a placement, games pick words around the average level of the pers
 ## Look and tone
 
 Same as the experiment: a printed dictionary worked over with stationery. The yellow marker highlights words, blue is for actions, red is for mistakes. Plain, friendly sentences.
+Vocabulary is set in the serif font and everything the app says in the sans. Buttons and places in the app carry an icon next to the word, so people who read little English can find their way.
 `experiment/mock/teachers.html` is a clickable demo of the teacher's side. Use it for ideas; this guide wins where they differ.
 
 ## Not planned
