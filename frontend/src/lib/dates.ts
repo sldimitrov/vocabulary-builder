@@ -35,5 +35,15 @@ export function comesBack(at: string, now = new Date()): string {
   return days === 0 ? 'back later today' : days === 1 ? 'back tomorrow' : `back in ${days} days`
 }
 
+/** "today", "yesterday" or "on Thursday 14 January". */
+export function dayAgo(day: string, now = new Date()): string {
+  if (day >= today(now)) return 'today'
+  if (day === today(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'yesterday'
+  return `on ${readableDay(day, now)}`
+}
+
+/** "M" for a Monday. */
+export const weekday = (day: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(day))
+
 /** "January 2027" */
 export const monthOf = (at: string) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' }).format(new Date(at))

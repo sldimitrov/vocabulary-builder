@@ -1,6 +1,6 @@
 /** What the app can ask for while practising. The person has already been identified in index.ts. */
 import {
-  buildCustomQuestion, buildPairs, buildQuestion, goodSynonyms, introduce, mixed, poolFor, shuffle,
+  alternatives, buildCustomQuestion, buildPairs, buildQuestion, goodSynonyms, introduce, isTranslated, mixed, poolFor, shuffle,
   type Candidate, type CustomFacts, type Facts, type Supplies,
 } from './questions.ts'
 import { SPRINT_SECONDS, isRight, keyOf, matchScore, sprintScore, type Kind, type Mode, type Question, type Result, type Round, type WordRef } from './rules.ts'
@@ -25,7 +25,9 @@ const DEFAULT_LEVEL = 2
 /** Answers travel over slow connections, so the last ones may arrive after the minute is over. */
 const SPRINT_GRACE_SECONDS = 15
 /** Typed questions need no wrong options. */
-const NO_OPTIONS: Supplies = { pools: new Map(), related: new Map() }
+const NO_OPTIONS: Supplies = { pools: new Map(), related: new Map(), own: [] }
+/** How many of the group's own words to pick wrong translations from. */
+const OWN_POOL = 80
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
@@ -65,7 +67,7 @@ async function session(rpc: Rpc, queue: Queued[], now: number) {
   const due = queue.filter((w) => w.started && Date.parse(w.dueAt!) <= now).slice(0, SESSION_QUESTIONS - 2 * fresh.length)
   const facts = await factsFor(rpc, [...fresh, ...due])
   const find = (words: Queued[]) => words.flatMap((w) => facts.get(keyOf(w)) ?? [])
-  const supplies = await suppliesFor(rpc, dictionaryWords([...facts.values()]))
+  const supplies = await suppliesFor(rpc, [...facts.values()], queue)
 
   const [newWords, reviews] = [find(fresh), find(due)]
   const rounds = newWords.map((w) => mixed(w, 2, supplies))
@@ -89,7 +91,7 @@ async function spelling(rpc: Rpc, queue: Queued[]) {
   const own = shuffle([...(await factsFor(rpc, shuffle(queue).slice(0, 40))).values()])
   const extra = own.length < SPELLING_WORDS ? await gameWords(rpc, queue, 0, 20) : []
   return [...own, ...extra.filter((w) => !own.some((o) => 'wordId' in o && o.wordId === w.wordId))]
-    .flatMap((w) => ('wordId' in w ? buildQuestion(w, 'spelling', NO_OPTIONS) : buildCustomQuestion(w, 'spelling')) ?? [])
+    .flatMap((w) => ('wordId' in w ? buildQuestion(w, 'spelling', NO_OPTIONS) : buildCustomQuestion(w, 'spelling', NO_OPTIONS)) ?? [])
     .slice(0, SPELLING_WORDS)
 }
 
@@ -127,21 +129,23 @@ async function factsFor(rpc: Rpc, refs: WordRef[]): Promise<Map<string, Facts | 
   ])
 }
 
-const dictionaryWords = (words: (Facts | CustomFacts)[]) => words.filter((w): w is Facts => 'wordId' in w)
-
 async function relatedTo(rpc: Rpc, lemmas: string[]): Promise<Map<string, Set<string>>> {
   if (!lemmas.length) return new Map()
   const related: Record<string, string[]> = await rpc('related_words', { lemmas })
   return new Map(Object.entries(related).map(([lemma, words]) => [lemma, new Set(words)]))
 }
 
-async function suppliesFor(rpc: Rpc, words: Facts[]): Promise<Supplies> {
-  const wishes = new Map(words.map((w) => { const { key, wish } = poolFor(w); return [key, wish] }))
-  const [pools, related] = await Promise.all([
+async function suppliesFor(rpc: Rpc, words: (Facts | CustomFacts)[], queue: Queued[] = []): Promise<Supplies> {
+  const dictionary = words.filter((w): w is Facts => 'wordId' in w)
+  const translated = words.filter((w): w is CustomFacts => 'customWordId' in w && isTranslated(w))
+  const wishes = new Map(dictionary.map((w) => { const { key, wish } = poolFor(w); return [key, wish] }))
+  const others = translated.length ? shuffle(queue.flatMap((w) => w.customWordId ?? [])).slice(0, OWN_POOL) : []
+  const [pools, related, own] = await Promise.all([
     wishes.size ? (rpc('random_words', { wishes: [...wishes.values()] }) as Promise<Candidate[][]>) : [],
-    relatedTo(rpc, words.map((w) => w.lemma)),
+    relatedTo(rpc, [...dictionary.map((w) => w.lemma), ...translated.flatMap((w) => alternatives(w.term))]),
+    others.length ? (rpc('custom_word_facts', { ids: others }) as Promise<CustomFacts[]>) : [],
   ])
-  return { pools: new Map([...wishes.keys()].map((key, i) => [key, pools[i]!])), related }
+  return { pools: new Map([...wishes.keys()].map((key, i) => [key, pools[i]!])), related, own }
 }
 
 // Playing ---------------------------------------------------------------------------------------

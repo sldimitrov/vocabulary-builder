@@ -1,13 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import type { SubmitEvent } from 'react'
+import { RegularMistakes, StudentsProgress } from './GroupProgress.tsx'
+import { LeaveGroup, RenameGroup } from './GroupSettings.tsx'
 import { JoinCode } from './JoinCode.tsx'
 import { useCreateList, useGroups } from './lib/queries.ts'
 import { ListFields } from './ListFields.tsx'
 import { Lists } from './Lists.tsx'
 import { Icon } from './Icon.tsx'
 import { Failed, Loader } from './Status.tsx'
+import { TeacherSees } from './TeacherSees.tsx'
 
-export function GroupPage({ id, userId, openList }: { id: string; userId: string; openList: (id: string) => void }) {
+export function GroupPage({ id, userId, openList, onLeft }: { id: string; userId: string; openList: (id: string) => void; onLeft: () => void }) {
   const groups = useGroups(userId)
   const group = groups.data?.find((g) => g.id === id)
 
@@ -34,22 +37,29 @@ export function GroupPage({ id, userId, openList }: { id: string; userId: string
         <h1>{group.name}</h1>
         {!group.teaching && <p>Your teacher: {group.teachers.join(', ')}</p>}
       </div>
+      {group.teaching && group.students.length > 0 && (
+        <section className="panel" aria-labelledby="students-title">
+          <h2 id="students-title"><Icon name="people" />Practice this week</h2>
+          <StudentsProgress group={group} />
+        </section>
+      )}
       <section className="stack" aria-labelledby="lists-title">
         <h2 id="lists-title">Word lists</h2>
         <Lists group={group} />
       </section>
+      {group.teaching && group.students.length > 0 && <RegularMistakes group={group} />}
+      {!group.teaching && <TeacherSees />}
       {group.teaching && (
         <div className="forms">
           <NewList groupId={group.id} openList={openList} />
-          <section className="panel" aria-labelledby="students-title">
-            <h2 id="students-title"><Icon name="people" />Students</h2>
+          <section className="panel" aria-labelledby="invite-title">
+            <h2 id="invite-title"><Icon name="people" />Invite students</h2>
             <JoinCode code={group.joinCode} />
-            {group.students.length === 0
-              ? <p>No students yet. Send them this code, and they’ll appear here once they join.</p>
-              : <ul className="names">{group.students.map((s) => <li key={s.id}>{s.name}</li>)}</ul>}
+            <p>{group.students.length === 0 && 'No students yet. '}Send them this code, and they’ll appear here once they join.</p>
           </section>
         </div>
       )}
+      {group.teaching ? <RenameGroup key={group.id} group={group} /> : <LeaveGroup key={group.id} group={group} userId={userId} onDone={onLeft} />}
     </main>
   )
 }
@@ -69,6 +79,7 @@ function NewList({ groupId, openList }: { groupId: string; openList: (id: string
       <ListFields />
       {create.isError && <p className="error" role="alert">We couldn’t create the list. Try again.</p>}
       <button type="submit" className="primary" disabled={create.isPending}><Icon name="plus" />Create and add words</button>
+      <Link to="/groups/$groupId/import" params={{ groupId }} className="button"><Icon name="list" />Paste a word table</Link>
     </form>
   )
 }

@@ -17,8 +17,8 @@ export type Facts = {
 export type CustomFacts = { customWordId: string; term: string; explanation: string; example: string | null }
 export type Candidate = { wordId: string; synsetId: string; lemma: string; gloss: string }
 
-/** Words to pick wrong options from, and which words are too close to be wrong. */
-export type Supplies = { pools: Map<string, Candidate[]>; related: Map<string, Set<string>> }
+/** Words to pick wrong options from, and which words are too close to be wrong. `own` are the teacher's own words. */
+export type Supplies = { pools: Map<string, Candidate[]>; related: Map<string, Set<string>>; own: CustomFacts[] }
 
 export function shuffle<T>(items: readonly T[]): T[] {
   const out = [...items]
@@ -118,14 +118,47 @@ export function buildQuestion(word: Facts, kind: Kind, supplies: Supplies): Ques
   }
 }
 
-/** A teacher's own words are typed: we have no synonyms or safe wrong options for them. */
-export function buildCustomQuestion(word: CustomFacts, kind: 'spelling' | 'gap'): Question | null {
+/** Whether a teacher explained a word in another alphabet, such as "маса" for "table". We take that as its translation. */
+export const isTranslated = (word: CustomFacts) => /^\P{L}*(?!\p{Script=Latin})\p{L}/u.test(word.explanation)
+
+/** The words in "flat / apartment", any of which is right. Leaves out notes in brackets. */
+export const alternatives = (text: string) =>
+  text.replace(/\(.*?\)/g, '').split(/\s+\/\s+|[,;]\s+/).map((part) => part.trim().replace(/[.!?]+$/, '').toLowerCase()).filter(Boolean)
+
+/** Three of the teacher's other translated words that can't be right as well: "чаша" is both "glass" and "cup". */
+function wrongTranslations(word: CustomFacts, { own, related }: Supplies): CustomFacts[] {
+  const out: CustomFacts[] = []
+  const tooClose = new Set(alternatives(word.term).flatMap((term) => [...(related.get(term) ?? [])].map((w) => w.toLowerCase())))
+  const overlap = (a: string, b: string) => alternatives(a).some((part) => alternatives(b).includes(part))
+  for (const other of shuffle(own)) {
+    if (!isTranslated(other) || alternatives(other.term).some((term) => tooClose.has(term))) continue
+    if ([word, ...out].some((w) => overlap(w.term, other.term) || overlap(w.explanation, other.explanation) || isSpellingVariant(w.term, other.term))) continue
+    out.push(other)
+    if (out.length === 3) break
+  }
+  return out
+}
+
+/** A teacher's own words are typed: we have no synonyms or safe wrong options for them. Translations can also be chosen. */
+export function buildCustomQuestion(word: CustomFacts, kind: 'meaning' | 'word' | 'spelling' | 'gap', supplies: Supplies): Question | null {
   const base = {
     word: { wordId: null, synsetId: null, customWordId: word.customWordId },
-    kind, pos: null, answer: word.term, options: [], reveal: { lemma: word.term, gloss: word.explanation },
+    kind, pos: null, hint: null, answer: word.term, options: [], reveal: { lemma: word.term, gloss: word.explanation },
   }
   const masked = mask(word.explanation, word.term)
-  if (kind === 'spelling') return { ...base, prompt: masked, hint: null }
+  const translated = isTranslated(word)
+  if (kind === 'meaning' || kind === 'word') {
+    const wrong = translated ? wrongTranslations(word, supplies) : []
+    if (wrong.length < 3) return null
+    return kind === 'meaning'
+      ? { ...base, prompt: word.term, answer: word.explanation, options: shuffle([word, ...wrong].map((w) => w.explanation)) }
+      : { ...base, prompt: word.explanation, options: shuffle([word, ...wrong].map((w) => w.term)) }
+  }
+  if (kind === 'spelling') {
+    // One of "flat / apartment" is enough. The first letter shows which.
+    const answer = translated ? shuffle(word.term.split(/\s+\/\s+/))[0]! : word.term
+    return { ...base, prompt: masked, answer }
+  }
   const sentence = word.example && gapIn(word.example, word.term)
   return sentence ? { ...base, prompt: sentence, hint: masked } : null
 }
@@ -135,7 +168,7 @@ export function mixed(word: Facts | CustomFacts, count: number, supplies: Suppli
   const out: Question[] = []
   const add = (question: Question | null) => { if (question && out.length < count) out.push(question) }
   if ('customWordId' in word) {
-    for (const kind of shuffle(['spelling', 'gap'] as const)) add(buildCustomQuestion(word, kind))
+    for (const kind of shuffle(['meaning', 'word', 'spelling', 'gap'] as const)) add(buildCustomQuestion(word, kind, supplies))
   } else {
     for (const kind of shuffle<Kind>(['meaning', 'word', 'synonym', 'antonym', 'gap', 'spelling'])) add(buildQuestion(word, kind, supplies))
   }

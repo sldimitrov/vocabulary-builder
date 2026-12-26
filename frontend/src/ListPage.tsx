@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { AddWords } from './AddWords.tsx'
+import { ListProgress } from './GroupProgress.tsx'
 import { ListFields } from './ListFields.tsx'
 import { dueText } from './lib/dates.ts'
 import { useDeleteList, useEditCustomWord, useGroups, useList, useRemoveItem, useUpdateList, type ListItem, type WordList } from './lib/queries.ts'
@@ -41,6 +42,7 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
         <p>{wordCount(items.length)}</p>
         {list.data.dueOn && <p className="date"><Icon name="calendar" />{dueText(list.data.dueOn)}</p>}
       </div>
+      {group.teaching && group.students.length > 0 && items.length > 0 && <ListProgress group={group} list={list.data} />}
       {group.teaching && <AddWords list={list.data} />}
       {items.length === 0 && !group.teaching && <p>Your teacher hasn’t added any words yet.</p>}
       {items.length > 0 && (

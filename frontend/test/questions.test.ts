@@ -15,7 +15,7 @@ const pool = ['pretty', 'gorgeous', 'ugly', 'lovely', 'quick', 'heavy', 'sour', 
   wordId: `en:${lemma}:a`, synsetId: lemma, lemma, gloss: `the meaning of ${lemma}`,
 }))
 const related = new Map([['beautiful', new Set(['beautiful', 'pretty', 'gorgeous', 'ugly', 'lovely'])]])
-const supplies: Supplies = { pools: new Map([[poolFor(beautiful).key, pool]]), related }
+const supplies: Supplies = { pools: new Map([[poolFor(beautiful).key, pool]]), related, own: [] }
 
 test('a wrong option is never defensible', () => {
   for (let i = 0; i < 100; i++) {
@@ -42,9 +42,9 @@ test('each kind of question has the expected prompt and answer', () => {
 
 test('a teacher’s own words are typed, and the example becomes a gap', () => {
   const cake = { customWordId: 'c1', term: 'piece of cake', explanation: 'something very easy', example: 'The test was a piece of cake.' }
-  const gap = buildCustomQuestion(cake, 'gap')!
+  const gap = buildCustomQuestion(cake, 'gap', supplies)!
   assert.deepEqual([gap.prompt, gap.hint, gap.options], ['The test was a ____.', 'something very easy', []])
-  assert.equal(buildCustomQuestion({ ...cake, example: null }, 'gap'), null)
+  assert.equal(buildCustomQuestion({ ...cake, example: null }, 'gap', supplies), null)
   assert.ok(isRight(gap, '  Piece  of CAKE '))
   assert.ok(!isRight(gap, 'cake'))
 })
