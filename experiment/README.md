@@ -1,4 +1,6 @@
-# Vocabulary Builder
+# Vocabulary Builder: the experiment
+
+The first version, for one person learning alone. It still runs, and it's the reference for the new app's learning and game rules.
 
 Learn words in English, Spanish, French, Italian, Portuguese or Bulgarian through short games.
 Every word you meet goes into your own dictionary, and a highlighter covers more of it as it sticks.
@@ -50,9 +52,8 @@ Accounts and progress live in `data/app.db`. Re-importing words never touches it
 
 More documentation:
 
-- [App guide](../docs/APP.md): screens, rules, data and API
-- [Roadmap](../docs/ROADMAP.md): what to build next, and why
-- [Original plan](../docs/PLAN.md): the design the first version was built from
+- [App guide](docs/APP.md): screens, rules, data and API
+- [Original plan](docs/PLAN.md): the design the first version was built from
 
 ## Before putting it on the internet
 

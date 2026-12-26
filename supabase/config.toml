@@ -1,0 +1,5 @@
+project_id = "vocabulary-builder"
+
+# Supabase's own check only understands its old keys. The function checks the sign-in itself, in index.ts.
+[functions.practice]
+verify_jwt = false

@@ -1,13 +1,9 @@
-// Runs the real migrations on a throwaway Postgres in memory and checks who can see and do what.
-import { PGlite } from '@electric-sql/pglite'
-import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+// Checks who can see and do what with people and groups.
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { before, test } from 'node:test'
+import { startDatabase } from './fake-supabase.ts'
 
-const migrations = join(import.meta.dirname, '..', '..', 'supabase', 'migrations')
-const db = new PGlite({ extensions: { pgcrypto } })
+const { db, as: run } = await startDatabase()
 
 const people = {
   tina: '00000000-0000-0000-0000-000000000001', // teaches
@@ -19,30 +15,10 @@ type Person = keyof typeof people
 type Group = { id: string; name: string; join_code: string }
 let group: Group
 
-/** Runs one statement the way Supabase does for a signed-in person, or for a visitor when `who` is null. */
-function as<T>(who: Person | null, sql: string, params: unknown[] = []): Promise<T[]> {
-  return db.transaction(async (tx) => {
-    await tx.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: who && people[who] })])
-    await tx.exec(`set local role ${who ? 'authenticated' : 'anon'}`)
-    return (await tx.query<T>(sql, params)).rows
-  })
-}
+const as = <T>(who: Person | null, sql: string, params?: unknown[]) => run<T>(who && people[who], sql, params)
 const names = async (who: Person) => (await as<{ name: string }>(who, 'select name from profiles order by name')).map((p) => p.name)
 
 before(async () => {
-  // The parts of Supabase the migrations rely on, including its broad default grants.
-  await db.exec(`
-    create role anon; create role authenticated;
-    create schema extensions; create extension pgcrypto schema extensions;
-    create schema auth;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql stable as
-      $$ select (nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub')::uuid $$;
-    grant usage on schema auth, public to anon, authenticated;
-    alter default privileges in schema public grant all on tables to anon, authenticated;
-    alter default privileges in schema public grant execute on functions to anon, authenticated;
-  `)
-  for (const file of readdirSync(migrations).sort()) await db.exec(readFileSync(join(migrations, file), 'utf8'))
   for (const [name, id] of Object.entries(people)) {
     await db.query('insert into auth.users values ($1, $2)', [id, { name }])
   }

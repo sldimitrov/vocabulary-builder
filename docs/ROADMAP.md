@@ -1,48 +1,49 @@
 # Roadmap
 
-English comes first. For every idea, ask: **does it help someone remember a word next month?**
+For every idea, ask: **does it help a student remember a word next month?**
 
-Sizes are relative: S is one small change, M touches a few files, L is a feature with several parts.
+## The MVP
 
-## Now: make the English version solid
+**Goal:** one teacher uses the app with a real group for two weeks, and students practise between lessons.
 
-| # | What | Why | Size |
+| Step | What | Done when | Needs |
 | --- | --- | --- | --- |
-| 1 | Record every answer: word, question type, right or wrong, time | Statistics need it, and past answers can't be recovered later | S |
-| 2 | Put the code in git and back up `data/app.db` | Nothing protects the code or your progress today | S |
-| 3 | "Something's wrong with this question" button | Turns odd definitions and unfair options into a list to fix | S |
-| 4 | Tune levels, targets and review timing after two weeks of real use | The current numbers are guesses | S |
+| 1 ✓ | Sign-up, sign-in, creating and joining groups | Built. Still to try with two real accounts | |
+| 2 ✓ | **Dictionary** in the new app | A signed-in person can search a word and see its meanings. Built and live. Still to try with a real account | |
+| 3 ✓ | **Lists** | A teacher adds dictionary and custom words to a group, with or without a date, and students see them. Built and live. Still to try with real accounts | 2 |
+| 4 ✓ | **Practice** | A student does a 3-minute session on listed words; every answer is recorded, and words come back on schedule. Built and live. Still to try with a real student account | 3 |
+| 5 | **Teacher's view** | The teacher sees who practised, how each word is going, and regular mistakes | 4, D3 |
+| 6 | **Own words** | Someone without a teacher takes the placement, adds words and gets new ones at their level | 4 |
+| 7 | **Games and rewards** | Sprint, Match and Spelling are built and live. Still to do: XP, streak, ranks, quests and stamps, as in the experiment | 4 |
+| 8 | **Ready for students** | The checklist below is done | D6 |
 
-**Done when:** you've used it for two weeks, and the reported questions are fixed.
+The `D` numbers are open decisions in [PLAN.md](PLAN.md#decisions-open).
 
-## Next: show what's being learned
+Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the first real group.
 
-| # | What | Why | Size |
-| --- | --- | --- | --- |
-| 5 | Statistics page: words that keep slipping, how much is remembered after a week and a month, hardest question types | Shows whether it works, and what to practise. Needs 1 | M |
-| 6 | "Trouble words" round built from your most missed words | Acts on what the statistics find. Needs 1 | S |
-| 7 | Suggest moving up or down a level | The level never changes by itself today | S |
-| 8 | Topic packs: food, travel, work | People learn better with a purpose. WordNet already groups words by meaning, but the importer must keep those links | M |
-| 9 | Paste a text and collect the words you don't know | Learns from what you actually read | M |
+## Before real students join
 
-**Done when:** you can say which words you've kept for a month, and which you haven't.
+- [ ] Email confirmation is on, with a proper email service
+- [ ] Forgotten passwords can be reset
+- [ ] The app is published on its own address
+- [ ] Group page: rename, remove a student, leave, new join code, delete
+- [ ] People can delete their account and their data
+- [ ] Students are told what their teacher can see
+- [ ] A short privacy notice
+- [ ] Database backups, and a check that Supabase won't pause the project when it's quiet
+- [ ] Credits for the word data with the full licence texts; a short credit is on the dictionary screen (sources are in [PLAN.md](PLAN.md#word-data))
 
-## Later: several languages, other people
+## After the MVP
 
-| # | What | Why | Size |
-| --- | --- | --- | --- |
-| 10 | Language switcher with reviews due, and a role for each: growing or maintaining | Keeps languages from getting in each other's way | M |
-| 11 | Look-alike warnings, such as *burro*: donkey in Spanish, butter in Italian | Tackles mix-ups directly | M |
-| 12 | Installable app that works offline, with reminders | Daily habit on a phone | L |
-| 13 | Put it online: HTTPS, email for password reset, backups | Needed before anyone else relies on it. Check the word data licences first | L |
-| 14 | Friends, duels and leaderboards | Needs 13, and answers checked by the server | L |
-
-## Not planned
-
-- **Leaderboards before the server checks answers.** Scores could be faked.
-- **Lives, or limits on how much you can practise.** They stop people from learning.
-
-## Open questions
-
-- Should XP and streaks stay shared across languages once there are several?
-- Is this for you alone, or for others too? That decides how early 13 matters.
+- Delete `experiment/`, once practice, games and rewards have moved over
+- Give a list to chosen students, for groups with mixed levels
+- Paste a lesson text and pick the words from it
+- A shared weekly goal for a group
+- Personal statistics, and a round built from your trouble words
+- Reminders to practise, and an installable app
+- A "something's wrong with this question" button
+- Suggest moving up or down a level
+- Topic packs: food, travel, work
+- Google sign-in
+- Several languages, with warnings for look-alike words
+- A version for kids

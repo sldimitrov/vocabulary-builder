@@ -1,54 +1,137 @@
-# Vocabulary builder: plan
+# Architecture
 
-## Goal
+How the app is built, what has been decided, and what is still open.
+What it should do is in [APP.md](APP.md).
 
-Help people grow their vocabulary in a language they choose, by playing short games
-with real dictionary data, while a personal dictionary records every word they know.
+## Overview
 
-## Data
+```
+frontend/  React, TypeScript, Vite
+   │  supabase-js, signed in as the person using the app
+   ▼
+Supabase   sign-in, Postgres, access rules, and the practice function
+   ▲
+supabase/migrations/   every database change, as SQL
+```
 
-Everything is keyed on **synsets** (one synset = one meaning, shared by all languages).
-That single idea gives us most features without extra data:
+The browser talks to the database directly, except for practice and games (see below). So **the access rules in the database are the only thing protecting the data**. Hiding something in the interface protects nothing.
 
-| Feature | How it falls out of the data |
+## Tables
+
+| Table | Holds |
 | --- | --- |
-| Synonyms | words sharing a synset |
-| Near-synonyms (beautiful → gorgeous) | WordNet "similar to" links |
-| Opposites | WordNet antonym links |
-| Translations | words of another language in the same synset |
-| Difficulty (A1–C2, estimated) | position in a film-subtitle frequency list |
+| `auth.users` | Email and password. Managed by Supabase, never readable by other people |
+| `profiles` | One per account: the name. Created automatically at sign-up |
+| `groups` | Name and join code |
+| `memberships` | Who is in which group, and their role there |
+| `synsets` | Dictionary meanings: explanation, examples, and whether it's too sensitive to teach |
+| `words` | English words and phrases, with estimated level and whether they're good enough to teach |
+| `senses` | Which meanings a word has, the main one first |
+| `relations` | Similar and opposite meanings |
+| `lists` | A group's word lists: title and the day to know them by |
+| `custom_words` | A group's own words and phrases, with an explanation |
+| `list_items` | What's on a list: a dictionary word in one meaning, or a custom word |
+| `cards` | One word in one person's practice, with when it's due |
+| `rounds` | One session or game, and its score. Its questions are dropped when it ends |
+| `answers` | Every answer given: question type, what was given, right or wrong, when |
 
-Sources: Princeton WordNet 3.0, Open Multilingual Wordnet, FrequencyWords. See the README for licences.
+How access works:
 
-## Architecture
+- Memberships are added only by the functions `create_group` and `join_group`, so nobody can make themselves a teacher. Supabase's security check warns about these two functions; that's expected.
+- Policies ask `private.my_groups(role)` which groups the person is in. Reuse it for new tables that belong to a group.
+- Lists, their words and custom words carry a `group_id`: members read, the teacher changes. `list_items` has to match the group of both its list and its custom word, so groups can't be mixed.
+- Everyone signed in can read the dictionary, and nobody can change it from the app. The app reads it through `search_words` and `word_details`.
 
-```
-scripts/import.ts ──► data/lexicon.db   (read-only, can be rebuilt at any time)
-                          │ word ids are stable text: "en:beautiful:a"
-server/ (Hono, node:sqlite) ──► data/app.db   (accounts, dictionary, progress)
-                          │ JSON API, session cookie
-web/ (React, Vite)
-```
+## Practice and games
 
-- Two databases, so refreshing the word data never touches user data.
-- The server builds the questions; the client gives instant feedback and reports each answer,
-  so closing the tab mid-game loses nothing.
-- `server/srs.ts` (when to show a word again) and `server/questions.ts` (what to ask) are the
-  two modules new game modes build on.
+`supabase/functions/practice/` is a Supabase Edge Function, the only code we run on a server.
 
-## Built now
+- It picks the words, builds the questions, judges each answer, moves the word's schedule and works out the score. The browser only sends what was tapped or typed, so nobody can send in a made-up score.
+- The right answers do travel to the browser with the questions, so that play reacts at once. A student who digs in the browser's tools could read them.
+- `index.ts` checks who is asking. It uses the secret key, which skips the access rules, so every database function it calls gets that person's id.
+- `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`.
+- `rules.ts` is shared with the browser. Keep it free of imports.
+- `practice.test.ts` plays whole rounds against the in-memory database. After changing `index.ts`, also run `deno check` on it.
 
-1. Accounts, with learning language, own language and daily goal
-2. Quick placement: tap the words you know, which sets a level and fills the dictionary
-3. Learn: new words introduced, then quizzed
-4. Review: spaced repetition over due words
-5. Synonym Sprint: 60 seconds with a combo multiplier
-6. Match: pair up words with the same meaning
-7. Spelling: type the word from its definition
-8. My dictionary: search, filter, add any word, mark as known, remove
-9. XP, streaks and a daily goal
-10. Ranks, three daily quests, and a stamp collection: 14 stamps, 12 of them in four materials, 2 secret
+## Word data
 
-## Later ideas
+`supabase/dictionary/build.mts` makes the dictionary from three public sources, each pinned to one version:
 
-See the [roadmap](ROADMAP.md).
+| Source | Gives us | Licence |
+| --- | --- | --- |
+| [Open English WordNet](https://en-word.net/), 2026 | Words, meanings, examples, similar words, opposites | CC BY 4.0, on top of the WordNet licence |
+| [Princeton WordNet 3.0](https://wordnet.princeton.edu/) | How often each meaning is used, which decides the main one | WordNet licence |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords), 2018 | How common a word is, which decides its level | CC BY-SA 4.0 |
+
+All three allow commercial use if they're credited; the dictionary screen does that. The last one also asks that a *published* copy of data made from it keeps the same licence. That's about the word data, not our code.
+
+- **Levels** come from how common a word is, not from an official list. New words get too high a level: "smartphone" is C2, because the list is from 2018.
+- **Worth teaching** leaves out rare words, names, grammar words, phrases, rude words and a word's rare uses.
+- **Our own fixes** go in `corrections.mts`: a wrong main meaning, a word to teach or never teach, a missing word.
+
+To build and load, from the project folder:
+
+1. `node supabase/dictionary/build.mts` downloads the sources once and writes CSV files (not kept in git). The dictionary tests need them, and are skipped without them.
+2. `psql "<connection string>" -f supabase/dictionary/load.sql` loads them. The owner runs this, because it needs the database password.
+
+Loading again updates words in place, so anything pointing to them stays intact. It takes about 70 MB in the database, indexes included, and up to twice that for a while after loading again.
+
+For a new edition, change the address and checksum in `build.mts`. Meaning ids stay the same between editions, apart from a few dozen.
+
+## Changing the database
+
+1. Add a file to `supabase/migrations/`, named `<YYYYMMDDHHMMSS>_<what_it_does>.sql`. Applied files stay as they are; a correction is a new file.
+2. In the file: switch on row level security, revoke the default grants, grant only what's needed, then add policies. `service_role` gets nothing by default either: grant it every table a server function reads.
+3. Add tests in `frontend/test/` for who can and who can't. `fake-supabase.ts` runs every migration on a throwaway Postgres in memory.
+4. After the owner approves, apply it to the live project. Supabase stamps its own version number: rename the file to match.
+5. Regenerate `frontend/src/lib/database.types.ts`.
+
+A change to the practice function is deployed separately, also after the owner approves. When it needs a database change, that goes first.
+
+The dashboard is for looking, not for changing the structure.
+
+## Frontend conventions
+
+- Screens and their addresses are in `src/router.tsx`. What a person would want to link to or go back to, such as a search, belongs in the address.
+- All reads and changes of data go through hooks in `src/lib/queries.ts`, using TanStack Query. Components call `supabase` directly only for signing in and out.
+- Rounds go through `src/lib/practice.ts`, which saves answers in the background and tries again when the connection drops.
+- No axios: supabase-js already sends the requests and attaches the sign-in token.
+- One stylesheet, `src/index.css`, with the colours as variables for light and dark.
+- Errors are shown as plain sentences that say what to do next.
+
+## Trying things out
+
+There is **one Supabase project, and it's the live one**. Test access rules with the in-memory database, and screens with simulated replies. Create accounts or data in the live project only when the owner asks.
+
+## Decisions taken
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-26 | React and Supabase | Accounts, database and hosting it come ready-made. Django was started and dropped; it's in `experiment/backend` |
+| 2026-12-26 | Email and password, plus a join code | Students keep their account for months and need to reset passwords |
+| 2026-12-26 | The role belongs to the membership | One person can teach and learn |
+| 2026-12-26 | Students in a group can't see each other | Chosen as the private default; the owner hasn't confirmed it |
+| 2026-12-26 | TanStack Query without axios | See the conventions above |
+| 2026-12-26 | Learning and game rules start identical to the experiment | The owner likes how they work |
+| 2026-12-26 | All of English in Supabase tables (was D1) | Teachers can find nearly any word |
+| 2026-12-26 | Questions and answers are handled by an Edge Function in TypeScript (was D2) | The experiment's rules move over, and results can be trusted |
+| 2026-12-26 | Practice starts in English only | We don't know the students' first language yet. Translations stay open as D4 |
+| 2026-12-26 | Custom words belong to the group, not to one list | They can be used again, and progress can outlive a deleted list |
+| 2026-12-26 | Students see lists right away, without drafts | Nothing for the teacher to forget |
+| 2026-12-26 | Word data is built in the app, from Open English WordNet | The experiment's data was from 2006 and missed modern words, and the experiment will be deleted after the MVP |
+| 2026-12-26 | TanStack Router (was D5) | Checks links and parameters with types, and fits TanStack Query |
+
+## Decisions open
+
+The owner decides these. Each is due before the roadmap step it names.
+
+**D3. What the teacher sees for a list with a date** *(before step 5)*
+"Known" takes weeks, too slow for "by Thursday".
+- a) A second status, **ready**: right in two kinds of question on two different days. **Recommended**
+- b) Only known or not known yet, plus how often each word was practised
+
+**D4. Translations** *(once we know the first students)*
+A2 students struggle with definitions in English. It depends on the students' first language, which we don't know yet, and that language's word data would be needed too.
+
+**D6. Hosting and email** *(before step 8)*
+Where the frontend is published, and which service sends sign-up and password emails. Supabase's built-in email is only for trying things out.

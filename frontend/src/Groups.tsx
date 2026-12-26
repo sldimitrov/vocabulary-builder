@@ -1,5 +1,8 @@
+import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
+import { JoinCode } from './JoinCode.tsx'
 import { useCreateGroup, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
+import { Lists } from './Lists.tsx'
 
 export function Groups({ userId }: { userId: string }) {
   const groups = useGroups(userId)
@@ -29,17 +32,22 @@ export function Groups({ userId }: { userId: string }) {
 }
 
 function GroupCard({ group }: { group: Group }) {
+  const name = <h3><Link to="/groups/$groupId" params={{ groupId: group.id }}>{group.name}</Link></h3>
   if (!group.teaching) {
     return (
       <li className="panel">
-        <h3>{group.name}</h3>
-        <p>Your teacher: {group.teachers.join(', ')}</p>
+        <div>
+          {name}
+          <p>Your teacher: {group.teachers.join(', ')}</p>
+        </div>
+        <Lists group={group} />
       </li>
     )
   }
   return (
     <li className="panel">
-      <h3>{group.name}</h3>
+      {name}
+      <Lists group={group} />
       <JoinCode code={group.joinCode} />
       {group.students.length === 0 ? (
         <p>No students yet. Send them this code, and they’ll appear here once they join.</p>
@@ -50,29 +58,6 @@ function GroupCard({ group }: { group: Group }) {
         </div>
       )}
     </li>
-  )
-}
-
-function JoinCode({ code }: { code: string }) {
-  const [note, setNote] = useState('')
-  const readable = `${code.slice(0, 4)}-${code.slice(4)}`
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(readable)
-      setNote('Copied')
-    } catch {
-      setNote('Copying didn’t work. Select the code instead.')
-    }
-  }
-
-  return (
-    <div className="code">
-      <span>Join code</span>
-      <strong>{readable}</strong>
-      <button type="button" onClick={copy}>Copy</button>
-      <span role="status">{note}</span>
-    </div>
   )
 }
 
