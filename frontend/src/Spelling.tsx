@@ -18,7 +18,7 @@ function SpellingRound({ round, again }: { round: Round; again: () => void }) {
 
   if (done) {
     return (
-      <Finished title="Spelling" finish={finish} failed={save.failed} again={{ label: 'Play again', run: again }}>
+      <Finished title="Spelling" finish={finish} save={save} again={{ label: 'Play again', run: again }}>
         {(result) => <Score result={result} detail={`${result.correct} of ${result.total} right first time.`} />}
       </Finished>
     )

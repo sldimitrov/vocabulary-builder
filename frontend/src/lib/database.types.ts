@@ -596,6 +596,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      my_rewards: { Args: { timezone: string }; Returns: Json }
       my_words: { Args: Record<PropertyKey, never>; Returns: Json }
       open_round: { Args: { person: string; round: string }; Returns: Json }
       practice_queue: { Args: { person: string }; Returns: Json }

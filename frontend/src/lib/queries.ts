@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { byUrgency } from './dates.ts'
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { byUrgency, today } from './dates.ts'
+import { rewardsFrom, type Activity } from './rewards.ts'
 import { supabase } from './supabase.ts'
 
 export type Group = {
@@ -85,6 +86,22 @@ export function useMyWords(userId: string) {
       return data as MyWord[]
     },
   })
+}
+
+/** What was practised each day. `rewardsFrom` turns it into XP, quests and stamps. */
+export const activityQuery = (userId: string) => queryOptions({
+  queryKey: ['rewards', userId],
+  retry: 1, // Home waits for it, and works without
+  queryFn: async () => {
+    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+    const { data } = await supabase.rpc('my_rewards', { timezone: timeZone ?? 'UTC' }).throwOnError()
+    return data as Activity
+  },
+})
+
+export function useRewards(userId: string) {
+  const { data, isPending, isError, refetch } = useQuery(activityQuery(userId))
+  return { rewards: data && rewardsFrom(data, userId, today()), isPending, isError: isError && !data, refetch }
 }
 
 export function useGroups(userId: string) {

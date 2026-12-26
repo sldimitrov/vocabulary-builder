@@ -2,8 +2,9 @@ import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
 import { monthOf } from './lib/dates.ts'
-import { useGroups, useMyWords, useProfile, useRename } from './lib/queries.ts'
+import { useGroups, useMyWords, useProfile, useRename, useRewards } from './lib/queries.ts'
 import { supabase } from './lib/supabase.ts'
+import { RankBar } from './Rewards.tsx'
 import { Dots, Failed, Loader } from './Status.tsx'
 
 export function Profile({ userId }: { userId: string }) {
@@ -23,6 +24,7 @@ export function Profile({ userId }: { userId: string }) {
         </div>
       </header>
       <Numbers userId={userId} />
+      <Rank userId={userId} />
       <MyGroups userId={userId} />
       <Rename userId={userId} name={name} />
       <section className="panel" aria-labelledby="account-title">
@@ -50,6 +52,17 @@ function Numbers({ userId }: { userId: string }) {
     <section aria-label="Your words" className="numbers">
       <Link to="/my-words" search={{ show: 'known' }}><Icon name="check" size={24} /><strong>{known}</strong>known</Link>
       <Link to="/my-words" search={{ show: 'learning' }}><Icon name="repeat" size={24} /><strong>{words.data.length - known}</strong>learning</Link>
+    </section>
+  )
+}
+
+function Rank({ userId }: { userId: string }) {
+  const { rewards } = useRewards(userId)
+  if (!rewards) return null
+  return (
+    <section className="panel" aria-label="Your rank">
+      <RankBar rewards={rewards} />
+      <div><Link to="/stamps" className="button"><Icon name="stamp" />Your stamps</Link></div>
     </section>
   )
 }
