@@ -3,7 +3,7 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { openedLink, supabase } from './lib/supabase.ts'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
-import { RoleChoice } from './RoleChoice.tsx'
+import { RoleStep } from './RoleChoice.tsx'
 
 /** Supabase's own messages are written for developers. */
 function explain(error: AuthError): string {
@@ -28,10 +28,17 @@ function explain(error: AuthError): string {
   return error.status ? 'Something went wrong on our side. Try again in a moment.' : 'We can’t reach the server. Check your connection and try again.'
 }
 
+/** The welcome page can choose for them: /sign-up?as=teacher. */
+function roleFromAddress(): boolean | null {
+  const as = new URLSearchParams(window.location.search).get('as')
+  return as === 'teacher' ? true : as === 'student' ? false : null
+}
+
 const TITLES = { 'sign-up': 'Create an account', 'sign-in': 'Sign in', forgot: 'Forgot your password?' }
 
 export function Auth() {
-  const [mode, setMode] = useState<keyof typeof TITLES>(openedLink.failed ? 'sign-in' : 'sign-up')
+  const [mode, setMode] = useState<keyof typeof TITLES>(window.location.pathname === '/sign-up' ? 'sign-up' : 'sign-in')
+  const [isTeacher, setIsTeacher] = useState(roleFromAddress)
   const [error, setError] = useState(openedLink.failed ? 'That link has expired or was already used. Sign in, or ask for a new password.' : null)
   const [busy, setBusy] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
@@ -68,7 +75,7 @@ export function Auth() {
     }
     // The name and role reach the profiles table through the create_profile trigger.
     const { data, error } = joining
-      ? await supabase.auth.signUp({ email, password, options: { data: { name: field('name').trim(), is_teacher: field('role') === 'teacher' } } })
+      ? await supabase.auth.signUp({ email, password, options: { data: { name: field('name').trim(), is_teacher: isTeacher === true } } })
       : await supabase.auth.signInWithPassword({ email, password })
     setBusy(false)
 
@@ -77,16 +84,25 @@ export function Auth() {
     // Otherwise they're signed in, and App switches to the home screen.
   }
 
+  const other = (
+    <p>
+      {joining ? 'Already have an account?' : forgot ? 'Remembered it?' : 'New here?'}{' '}
+      <button type="button" className="link" onClick={() => switchTo(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
+        {mode === 'sign-in' ? 'Create an account' : 'Sign in'}
+      </button>
+    </p>
+  )
+
   return (
     <main className="auth">
       <header>
-        <Logo />
-        <h1>Words from your lessons, practised until they stick.</h1>
+        <a href="/"><Logo /></a>
+        <p className="tagline">Words from your lessons, practised until they stick.</p>
       </header>
 
       {sentTo ? (
         <section className="panel">
-          <h2>Check your email</h2>
+          <h1>Check your email</h1>
           {forgot ? (
             <>
               <p role="status">If <strong>{sentTo}</strong> has an account, we sent it a link. Open it to choose a new password.</p>
@@ -100,16 +116,23 @@ export function Auth() {
           )}
           <button type="button" onClick={() => switchTo('sign-in')}>Go to sign in</button>
         </section>
+      ) : joining && isTeacher === null ? (
+        <section className="panel">
+          <h1>{TITLES[mode]}</h1>
+          <p>How will you use Staywords?</p>
+          <RoleStep onPick={setIsTeacher} />
+          {other}
+        </section>
       ) : (
         <form className="panel" onSubmit={submit}>
-          <h2>{TITLES[mode]}</h2>
+          <h1>{TITLES[mode]}</h1>
           {forgot && <p>Enter your email, and we’ll send you a link to choose a new one.</p>}
-          {joining && <RoleChoice legend="How will you use it?" />}
+          {joining && <p>As a {isTeacher ? 'teacher' : 'student'}. <button type="button" className="link" onClick={() => setIsTeacher(null)}>Change</button></p>}
           {joining && (
             <label>
               Your name
-              <input name="name" autoComplete="name" required maxLength={60} pattern=".*\S.*" title="Enter your name" />
-              <small>Your teacher or students will see this.</small>
+              <input name="name" autoComplete="name" autoFocus required maxLength={60} pattern=".*\S.*" title="Enter your name" />
+              <small>{isTeacher ? 'Your students will see this.' : 'Your teacher will see this.'}</small>
             </label>
           )}
           <label>
@@ -128,12 +151,7 @@ export function Auth() {
           {joining && <p><small>For people aged 16 or over. Our <a href="/privacy" target="_blank">privacy notice</a> says what we keep and who sees it.</small></p>}
           {error && <p className="error" role="alert">{error}</p>}
           <button type="submit" className="primary" disabled={busy}><Icon name={joining ? 'plus' : 'next'} />{joining ? 'Create account' : forgot ? 'Send link' : 'Sign in'}</button>
-          <p>
-            {joining ? 'Already have an account?' : forgot ? 'Remembered it?' : 'New here?'}{' '}
-            <button type="button" className="link" onClick={() => switchTo(mode === 'sign-in' ? 'sign-up' : 'sign-in')}>
-              {mode === 'sign-in' ? 'Create an account' : 'Sign in'}
-            </button>
-          </p>
+          {other}
         </form>
       )}
     </main>

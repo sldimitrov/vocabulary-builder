@@ -37,6 +37,7 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 
 ## After the MVP
 
+- A teacher's own words on the welcome page, once the first group has used the app and the teacher agrees to be quoted
 - Delete `experiment/`, once practice, games and rewards have moved over
 - Give a list to chosen students, for groups with mixed levels
 - Paste a lesson text and pick the words from it

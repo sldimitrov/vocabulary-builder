@@ -15,6 +15,7 @@
 | Icon | `staywords-icon.svg`, or `.png` at 192, 512 and 1024 pixels |
 | Profile pictures and app stores, which round the corners themselves | `staywords-icon-square-1024.png` |
 | Link previews and social posts | `staywords-share-1200x630.png` |
+| Email signature | `email-signature.html`. Open it in a browser and copy it into Gmail |
 
 Use the SVG where you can: it stays sharp at any size. The letters are outlines, so no font is needed.
 The site takes the logo and icon straight from this folder (`frontend/src/Logo.tsx`). Three files in `frontend/public` are copies, so change them together:
