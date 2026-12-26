@@ -1,17 +1,37 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Staywords email signature</title>
-<!-- Open this in a browser, copy the signature, paste it into Gmail under Settings, General, Signature, then put your name in. The picture comes from the live site. -->
+<!-- Open this in a browser, press the button, and paste into Gmail under Settings, General, Signature. Pasting this code there only shows the code. The picture comes from the live site. -->
 <table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#171b26;">
   <tr>
     <td style="padding:0 14px 0 0;vertical-align:middle;">
       <img src="https://www.staywords.app/apple-touch-icon.png" width="52" height="52" alt="" style="display:block;border-radius:11px;">
     </td>
     <td style="vertical-align:middle;">
-      <strong>Your name</strong><br>
+      <strong>Slavi Dimitrov</strong><br>
       <span style="font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;"><span style="background-color:#ffe14a;">Stay</span>words</span><br>
       <span style="color:#566072;">Words from your lessons, practised until they stick.</span><br>
       <a href="https://www.staywords.app" style="color:#1f45c4;">staywords.app</a>
     </td>
   </tr>
 </table>
+
+<!-- Only for this page. The button copies the signature above, and nothing else. -->
+<p style="margin-top:32px;font-family:Arial,Helvetica,sans-serif;font-size:14px;user-select:none;">
+  <button type="button" style="padding:10px 16px;font-size:14px;">Copy signature</button>
+  <span role="status"></span>
+</p>
+<script>
+  const [signature, picture] = [document.querySelector('table'), document.querySelector('img')]
+  const status = document.querySelector('[role=status]')
+  const missing = () => { status.textContent = 'The picture isn’t online yet. Deploy the site first, then reload this page.' }
+  if (picture.complete && !picture.naturalWidth) missing()
+  picture.addEventListener('error', missing)
+  document.querySelector('button').addEventListener('click', () => {
+    const range = document.createRange()
+    range.selectNode(signature)
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    status.textContent = document.execCommand('copy') ? 'Copied. Now paste it into Gmail with Ctrl+V.' : 'Press Ctrl+C to copy it.'
+  })
+</script>
