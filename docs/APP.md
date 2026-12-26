@@ -24,6 +24,7 @@ A free tool that gets students to **practise between lessons**, using their own 
 | **List** | Words a teacher gives a group, with or without a date |
 | **Card** | One word in one person's practice, with when it's due |
 | **Known** | A card whose gap between reviews has reached 21 days |
+| **Ready** | Right in two kinds of question on two different days, with no mistake since. A group's own words are always typed, so for those two different days are enough |
 
 ## Users, groups and access
 
@@ -40,9 +41,9 @@ A free tool that gets students to **practise between lessons**, using their own 
 | Remove a student | Yes | Only themselves (leaving) | No |
 | See its lists | Yes | Yes | No |
 | Create, change and delete lists | Yes | No | No |
-| See a student's progress *(not built)* | On listed words, plus days practised | Only their own | No |
+| See a student's progress | On listed words, plus days practised | Only their own | No |
 
-A student's **own words stay private** from the teacher, and students are told what the teacher can see when they join.
+A student's **own words stay private** from the teacher, and students are told what the teacher can see when they join and on the group's page.
 
 Not possible yet: deleting a group, changing its code, or a teacher leaving it. A removed student can rejoin with the old code.
 
@@ -54,6 +55,13 @@ Not possible yet: deleting a group, changing its code, or a teacher leaving it. 
 - Deleting a list keeps the group's own words.
 - Custom entries are always typed, from the explanation or from a gap in the example, because we have no synonyms or safe wrong answers for them.
 - Everyone gets the same list. Someone who says they already know a word is asked about it less often.
+
+## What the teacher sees
+
+- **Group page:** who practised on which of the last 7 days, those who did least first. Then regular mistakes: words that went wrong in the last 30 days for two students or more, or at least three times for one. A word leaves once they're ready.
+- **List page:** every word against every student. A word is not started, practising, keeps missing it (3 mistakes in 30 days), says they know it, ready, or known. Someone who tapped "I know it already" counts as known only after a right answer.
+- **Student page:** the same for one student, with the wrong words they chose or typed.
+- Practising words from elsewhere counts as a day practised, but the teacher doesn't see which words. They don't see scores, XP or streaks either.
 
 ## Practice
 

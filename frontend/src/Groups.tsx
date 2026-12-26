@@ -5,6 +5,7 @@ import { JoinCode } from './JoinCode.tsx'
 import { useCreateGroup, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
 import { Lists } from './Lists.tsx'
 import { Failed } from './Status.tsx'
+import { TeacherSees } from './TeacherSees.tsx'
 
 export function Groups({ userId, isTeacher }: { userId: string; isTeacher: boolean }) {
   const groups = useGroups(userId)
@@ -85,6 +86,7 @@ function JoinGroup({ groups, onDone }: { groups: Group[]; onDone: (note: string)
           {join.error.message === 'No group has that code' ? 'No group has that code. Check it with your teacher.' : 'We couldn’t join the group. Try again.'}
         </p>
       )}
+      <TeacherSees />
       <button type="submit" className="primary" disabled={join.isPending}><Icon name="check" />Join group</button>
     </form>
   )

@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { byUrgency, today } from './dates.ts'
+import type { GroupProgress } from './progress.ts'
 import { rewardsFrom, type Activity } from './rewards.ts'
 import { supabase } from './supabase.ts'
 
@@ -96,13 +97,15 @@ export function useMyWords(userId: string) {
   })
 }
 
+/** Decides where a day begins. Some browsers don't know where they are. */
+const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC'
+
 /** What was practised each day. `rewardsFrom` turns it into XP, quests and stamps. */
 export const activityQuery = (userId: string) => queryOptions({
   queryKey: ['rewards', userId],
   retry: 1, // Home waits for it, and works without
   queryFn: async () => {
-    const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
-    const { data } = await supabase.rpc('my_rewards', { timezone: timeZone ?? 'UTC' }).throwOnError()
+    const { data } = await supabase.rpc('my_rewards', { timezone: timezone() }).throwOnError()
     return data as Activity
   },
 })
@@ -136,6 +139,17 @@ export function useGroups(userId: string) {
           students: teaching ? people('student') : [],
         }
       })
+    },
+  })
+}
+
+/** How the students are doing with the group's words. Null for anyone but its teacher. */
+export function useGroupProgress(groupId: string) {
+  return useQuery({
+    queryKey: ['progress', groupId],
+    queryFn: async () => {
+      const { data } = await supabase.rpc('group_progress', { group_id: groupId, timezone: timezone() }).throwOnError()
+      return (data ?? { words: [], students: [] }) as GroupProgress
     },
   })
 }
@@ -242,7 +256,7 @@ function useListChange<T>(change: (input: T) => Promise<unknown>) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: change,
-    onSuccess: () => Promise.all(['list', 'lists', 'custom-words'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+    onSuccess: () => Promise.all(['list', 'lists', 'custom-words', 'progress'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })
 }
 
@@ -254,7 +268,7 @@ export function useDeleteList(id: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: async () => supabase.from('lists').delete().eq('id', id).throwOnError(),
-    onSuccess: () => client.invalidateQueries({ queryKey: ['lists'] }),
+    onSuccess: () => Promise.all(['lists', 'progress'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })
 }
 

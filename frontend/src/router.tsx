@@ -1,6 +1,7 @@
 import { createRootRouteWithContext, createRoute, createRouter, Link } from '@tanstack/react-router'
 import { Dictionary } from './Dictionary.tsx'
 import { GroupPage } from './GroupPage.tsx'
+import { StudentPage } from './GroupProgress.tsx'
 import { Home } from './Home.tsx'
 import { Layout } from './Layout.tsx'
 import { ListPage } from './ListPage.tsx'
@@ -43,6 +44,14 @@ const group = createRoute({
         openList={(listId) => navigate({ to: '/lists/$listId', params: { listId } })}
       />
     )
+  },
+})
+
+const student = createRoute({
+  getParentRoute: () => root,
+  path: '/groups/$groupId/students/$studentId',
+  component: function StudentRoute() {
+    return <StudentPage {...student.useParams()} userId={student.useRouteContext().userId} />
   },
 })
 
@@ -122,7 +131,7 @@ const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', 
 const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, list, dictionary, word, myWords, profile, stamps, practice, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

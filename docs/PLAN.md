@@ -50,6 +50,7 @@ How access works:
 - The right answers do travel to the browser with the questions, so that play reacts at once. A student who digs in the browser's tools could read them.
 - `index.ts` checks who is asking. It uses the secret key, which skips the access rules, so every database function it calls gets that person's id.
 - `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`, My words comes from `my_words`, and rewards from `my_rewards`. All three only ever return the caller's own; Supabase's security check warns about them, as expected.
+- Teachers get their view from `group_progress`. It returns nothing to anyone who doesn't teach that group, and nothing about words that aren't on its lists. `frontend/src/TeacherSees.tsx` tells students what it shows, so **change them together**.
 - Rewards aren't stored. `my_rewards` counts what someone did each day, and `frontend/src/lib/rewards.ts` turns that into XP, quests and stamps. **Changing a rule there changes everyone's past rewards**, including which quests they had. `my_rewards` also repeats the rules of `schedule.ts` in SQL; a test checks that they agree.
 - `rules.ts` is shared with the browser. Keep it free of imports.
 - `practice.test.ts` plays whole rounds against the in-memory database. After changing `index.ts`, also run `deno check` on it.
@@ -124,17 +125,13 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | TanStack Router (was D5) | Checks links and parameters with types, and fits TanStack Query |
 | 2026-12-26 | The frontend is hosted on Vercel (was half of D6) | The owner's choice. `frontend/vercel.json` sends every address to the app. The project's root directory is `frontend`, and files outside it must stay included, because the app shares `rules.ts` with the practice function |
 | 2026-12-26 | People say at sign-up whether they teach, and can switch in their profile | Students were confused by being able to create groups. Someone who picks wrong can fix it themselves |
+| 2026-12-26 | Teachers see a "ready" status, not only "known" (was D3) | "Known" takes weeks, too slow for "by Thursday" |
 | 2026-12-26 | A Gmail account sends the emails for now, through custom SMTP in Supabase | There's no name or domain yet, and Resend only reaches students with a domain. Only Supabase settings change when that's decided (D6) |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
 
 ## Decisions open
 
 The owner decides these. Each is due before the roadmap step it names.
-
-**D3. What the teacher sees for a list with a date** *(before step 5)*
-"Known" takes weeks, too slow for "by Thursday".
-- a) A second status, **ready**: right in two kinds of question on two different days. **Recommended**
-- b) Only known or not known yet, plus how often each word was practised
 
 **D4. Translations** *(once we know the first students)*
 A2 students struggle with definitions in English. It depends on the students' first language, which we don't know yet, and that language's word data would be needed too.

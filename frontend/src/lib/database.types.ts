@@ -584,6 +584,7 @@ export type Database = {
       }
       custom_word_facts: { Args: { ids: string[] }; Returns: Json }
       find_card: { Args: { person: string; word: Json }; Returns: Json }
+      group_progress: { Args: { group_id: string; timezone: string }; Returns: Json }
       join_group: {
         Args: { code: string }
         Returns: {
