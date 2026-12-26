@@ -1,5 +1,7 @@
 // Pages anyone can read, also before signing up. They're shown outside the router then, so use plain links here.
 
+import { Logo } from './Logo.tsx'
+
 /** Keep in step with what the app really stores and who can see it, and change the date when the meaning changes. */
 export function Privacy() {
   return (
@@ -91,7 +93,7 @@ export function Credits() {
 export function PublicPage({ page: Page }: { page: () => React.JSX.Element }) {
   return (
     <>
-      <header className="top"><a href="/" className="brand"><span className="marked">Stay</span>words</a></header>
+      <header className="top"><a href="/"><Logo /></a></header>
       <Page />
     </>
   )

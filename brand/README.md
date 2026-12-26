@@ -17,7 +17,11 @@
 | Link previews and social posts | `staywords-share-1200x630.png` |
 
 Use the SVG where you can: it stays sharp at any size. The letters are outlines, so no font is needed.
-The website's own icon is `frontend/public/favicon.svg`. Keep it the same as `staywords-icon.svg`.
+The site takes the logo and icon straight from this folder (`frontend/src/Logo.tsx`). Three files in `frontend/public` are copies, so change them together:
+
+- `favicon.svg`: `staywords-icon.svg`
+- `apple-touch-icon.png`: `staywords-icon-square-1024.png` at 180 pixels
+- `share.png`: `staywords-share-1200x630.png`. The preview tags are in `frontend/index.html`
 
 ## Colours
 

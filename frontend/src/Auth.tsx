@@ -2,6 +2,7 @@ import type { AuthError } from '@supabase/supabase-js'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { openedLink, supabase } from './lib/supabase.ts'
 import { Icon } from './Icon.tsx'
+import { Logo } from './Logo.tsx'
 import { RoleChoice } from './RoleChoice.tsx'
 
 /** Supabase's own messages are written for developers. */
@@ -79,7 +80,7 @@ export function Auth() {
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Stay</span>words</p>
+        <Logo />
         <h1>Words from your lessons, practised until they stick.</h1>
       </header>
 
@@ -162,7 +163,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Stay</span>words</p>
+        <Logo />
         <h1>Choose a new password</h1>
       </header>
       <form className="panel" onSubmit={submit}>

@@ -43,7 +43,9 @@ small { color: var(--soft); font-size: 0.9rem; font-weight: 400; }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
 .glyph { flex: none; }
 
-.brand { font: 700 1.2rem var(--serif); color: var(--ink); text-decoration: none; }
+.logo { display: flex; align-items: center; gap: 0.3rem; }
+.logo img { display: block; width: auto; height: 2.1rem; }
+.logo > img { height: 1.9rem; }
 .marked { background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 82% / calc(var(--amount, 1) * 100%) 48%; }
 .error { color: var(--wrong); }
 
@@ -472,6 +474,8 @@ kbd { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.
 
 .auth { display: grid; gap: 1.75rem; }
 .auth header { display: grid; gap: 1rem; }
+.auth .logo img { height: 3.2rem; }
+.auth .logo > img { height: 2.9rem; }
 @media (min-width: 50rem) {
   .auth { grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: center; min-height: 100vh; }
 }
