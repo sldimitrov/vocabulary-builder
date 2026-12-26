@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vocabulary for teachers</title>
+<meta name="claude:search" content="A clickable demo of a vocabulary app for language teachers, with made-up classes. See which words a class confuses on a highlighter chart, open a student, try a short exercise, turn a pasted text into an assignment, and copy feedback answers. Yellow marker band, dictionary-style lettering. Also: teacher dashboard mock-up, prototype, class progress tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Onest:wght@400;550;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171b);--ink:light-dark(#1b1f24,#eceff1);--soft:light-dark(#59616b,#a9b2bb);--rule:light-dark(#d9dde1,#363d45);--band:light-dark(#ffe14a,#5c5000);--mark:light-dark(#ffe14a,#8a7800);--pen:light-dark(#1f45c4,#a3b8ff);--on:light-dark(#fff,#10183a);--red:light-dark(#b8232f,#ff9499);--green:light-dark(#0b6b45,#74d6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.word{font-family:Literata,Georgia,serif;font-weight:650;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);letter-spacing:-.02em;max-width:18em}h2{font-size:26px}h3{font-size:19px}
+p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+.band,main section{padding:clamp(28px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:auto;display:grid;gap:20px}
+.band{background:var(--band)}
+.top{background:var(--band);padding:14px max(5vw,16px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
+.brand{font:650 18px Literata,Georgia,serif;margin-right:auto}
+.demo{background:var(--ink);color:var(--bg);font-size:14px;padding:8px max(5vw,16px);text-align:center}
+nav{display:flex;flex-wrap:wrap;gap:0 22px}
+nav a{color:inherit;text-decoration:none;padding:10px 0;min-height:44px}
+nav a[aria-current]{font-weight:700;box-shadow:inset 0 -3px var(--ink)}
+button,.btn,select,input,textarea{font:inherit;color:inherit;border-radius:6px;min-height:44px}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;border:1px solid var(--soft);background:var(--bg);font-weight:550;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--pen)}
+.go{background:var(--pen);border-color:var(--pen);color:var(--on)}
+.link{border:0;background:none;padding:0;min-height:32px;justify-content:flex-start;justify-self:start;color:var(--pen);text-decoration:underline;text-underline-offset:3px;text-align:left}
+select,input,textarea{width:100%;padding:10px 12px;border:1px solid var(--soft);background:var(--bg)}
+textarea{min-height:150px;resize:vertical}label{display:grid;gap:6px;font-weight:550}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.note{color:var(--soft);font-size:15px}.lede{max-width:62ch;font-size:17px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px}
+.stackd{display:grid;gap:20px;align-content:start}
+.hl{background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 85%/100% 48%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse}th{font-weight:550;text-align:left}
+.chart td,.chart th{padding:0}
+.chart{width:100%}
+.chart thead button{writing-mode:vertical-rl;transform:rotate(180deg);border:0;background:none;padding:6px 0;min-width:44px;width:100%;justify-content:flex-start;font-size:15px;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+.chart .name{position:sticky;left:0;background:var(--bg);padding-right:16px;font:650 18px Literata,Georgia,serif;width:8em;z-index:1}
+.chart td{border:3px solid var(--bg);height:36px;background:light-dark(#f0f2f3,#22272d);min-width:44px}
+.chart td i{display:block;height:100%;background:var(--mark)}
+.chart td.miss{text-align:center;color:var(--red);font-weight:700}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:8px}.key b{width:34px;height:18px;background:light-dark(#f0f2f3,#22272d);display:block;color:var(--red);text-align:center;line-height:18px}.key b i{display:block;height:100%;background:var(--mark)}
+.list>li{border-top:1px solid var(--rule);padding:14px 0;display:grid;gap:6px}
+.bar{height:10px;background:var(--rule);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pen)}
+.split{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.people>li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.6fr) auto;gap:16px;align-items:center}
+.week{display:flex;gap:4px}.week i{width:14px;height:22px;border-radius:2px;background:var(--rule)}.week i.on{background:var(--pen)}
+.flag{color:var(--red);font-weight:550}.good{color:var(--green);font-weight:550}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:460px}.opts button{font:500 20px Literata,Georgia,serif;min-height:58px}
+.opts .yes{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}.opts .no{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.sentence{font:500 clamp(22px,3vw,30px)/1.35 Literata,Georgia,serif;min-height:2.7em}
+.chips{display:flex;flex-wrap:wrap;gap:10px}.chips button{font:500 18px Literata,Georgia,serif}.chips [aria-pressed=true]{border-color:var(--ink);border-width:2px}
+.code{font:650 clamp(44px,9vw,92px)/1 Literata,Georgia,serif;letter-spacing:.04em}
+.box{border:1px solid var(--rule);border-radius:10px;padding:clamp(18px,3vw,30px);display:grid;gap:18px;align-content:start}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#toast{position:fixed;right:16px;bottom:16px;left:auto;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:8px;z-index:5}
+@media(max-width:820px){.cols,.steps{grid-template-columns:minmax(0,1fr)}.people>li{grid-template-columns:minmax(0,1fr) auto}.people .what{grid-column:1/-1}}
+@media(max-width:600px){.chart .name{font-size:15px;width:6.4em;padding-right:8px}nav{gap:0 16px}}
+@media(prefers-reduced-motion:no-preference){.bar i,.chart td i{animation:grow .6s ease-out;transform-origin:left}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+<p class="demo">This is a demo. The students are made up, and nothing you do here is saved or sent.</p>
+<header class="top"><div class="wrap">
+  <span class="brand">Vocabulary Builder for teachers</span>
+  <nav aria-label="Main"><a href="#class">Class</a><a href="#students">Students</a><a href="#assign">New assignment</a><a href="#invite">Invite</a><a href="#feedback">Your feedback</a></nav>
+</div></header>
+<main>
+
+<div id="v-class">
+  <div class="band"><div class="wrap">
+    <label style="max-width:300px">Group<select id="group"></select></label>
+    <h1 id="finding"></h1>
+    <p class="lede" id="why"></p>
+    <div class="row"><button class="go" id="fix">Try the short exercise</button><a class="btn" href="#assign">Assign this week’s words</a></div>
+  </div></div>
+  <section><div class="wrap">
+    <h2>Who knows which word</h2>
+    <div class="key"><span><b><i></i></b>Knows it</span><span><b><i style="width:50%"></i></b>Getting there</span><span><b>✕</b>Keeps missing it</span><span><b></b>Not practised yet</span></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Chart of words and students"><table class="chart" id="chart"></table></div>
+    <p class="note">Choose a name to see that student.</p>
+  </div></section>
+  <section><div class="wrap cols">
+    <div class="stackd"><h2>Assignments</h2><ul class="list" id="jobs"></ul></div>
+    <div class="stackd"><h2>Worth a word this week</h2><ul class="list" id="nudge"></ul></div>
+  </div></section>
+</div>
+
+<div id="v-students" hidden><section><div class="wrap">
+  <h1>Students</h1><p class="lede">Those who need you most come first.</p>
+  <ul class="list people" id="people"></ul>
+</div></section></div>
+
+<div id="v-student" hidden>
+  <div class="band"><div class="wrap"><a href="#students" style="color:inherit">All students</a><h1 id="s-name"></h1><p class="lede" id="s-line"></p></div></div>
+  <section><div class="wrap cols">
+    <div class="stackd"><h2>Regular mistakes</h2><ul class="list" id="s-miss"></ul><div><button class="go" id="s-send">Send practice on these</button></div></div>
+    <div class="stackd"><h2>Practice this week</h2><div id="s-week"></div><h2>Knows well</h2><p id="s-knows" class="word" style="line-height:1.7;font-size:19px"></p></div>
+  </div></section>
+</div>
+
+<div id="v-exercise" hidden><section><div class="wrap">
+  <a href="#class" style="color:var(--pen)">Back to class</a>
+  <h1 id="x-title"></h1><p class="lede" id="x-why"></p>
+  <div class="box"><p class="note" id="x-at"></p><p class="sentence" id="x-q"></p><div class="opts" id="x-opts"></div><p id="x-say" aria-live="polite" style="min-height:1.6em"></p></div>
+  <div class="row"><button class="go" id="x-send"></button><span class="note">You’re seeing it the way a student would.</span></div>
+</div></section></div>
+
+<div id="v-assign" hidden><section><div class="wrap">
+  <h1>Turn any text into an assignment</h1>
+  <div class="cols">
+    <div class="stackd">
+      <label for="text">Paste the text from your lesson<textarea id="text" rows="9"></textarea></label>
+      <div><button id="find">Find the words</button></div>
+      <p class="note">The demo simply picks the longer words. The real one would skip what your class already knows.</p>
+    </div>
+    <div class="box">
+      <h2>Words to learn</h2><p class="note" id="w-note"></p><div class="chips" id="words"></div>
+      <label for="due">Ready by<select id="due"><option>Friday</option><option>Next lesson</option><option>In two weeks</option></select></label>
+      <div><button class="go" id="send"></button></div>
+    </div>
+  </div>
+</div></section></div>
+
+<div id="v-invite" hidden>
+  <div class="band"><div class="wrap"><h1 style="font-size:32px">Join code for <span id="i-group"></span></h1><p class="code" id="code"></p><div><button id="copycode">Copy code</button></div></div></div>
+  <section><div class="wrap"><h2>How students join</h2><ol class="steps">
+    <li><h3>Enter the code</h3><p>On a phone or computer. A nickname is enough, no email needed.</p></li>
+    <li><h3>Tap the words they know</h3><p>Two minutes, and practice starts at the right level.</p></li>
+    <li><h3>Play</h3><p>Short games with your words. Words they miss come back until they stick.</p></li>
+  </ol></div></section>
+</div>
+
+<div id="v-feedback" hidden><section><div class="wrap">
+  <h1>Would this help you?</h1>
+  <p class="lede">Honest answers help most, including “I wouldn’t use it”. Copy your answers and send them to whoever shared this demo with you.</p>
+  <div class="cols"><div class="stackd">
+    <label for="f0">How do you check vocabulary with your students today?<textarea id="f0"></textarea></label>
+    <label for="f1">What in this demo would you use in your next lesson, if anything?<textarea id="f1"></textarea></label>
+  </div><div class="stackd">
+    <label for="f2">What’s missing, or would stop you from using it?<textarea id="f2"></textarea></label>
+    <label for="f3">Who do you teach? Ages, level, group size<input id="f3"></label>
+    <div><button class="go" id="copy">Copy my answers</button></div>
+  </div></div>
+</div></section></div>
+</main>
+<div id="toast" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Each digit is one student: 0 not practised, 1 keeps missing, 2 and 3 getting there, 4 knows it.
+const G={
+ evening:{name:'B1 Evening group',code:'MAPLE-27',
+  who:['Elena','Marco','Yusuf','Ana','Peter','Sofia','Karim','Lucia','Tomas','Nadia','Ivan','Grace','Oskar','Mei'],
+  days:[5,4,6,2,3,5,4,6,0,5,3,2,7,1],
+  words:{borrow:'11214113112141',lend:'11213112113141',actually:'21431224134234',eventually:'21331214132134',sensible:'34213442143431',sensitive:'24214432143421',remind:'43123441234212',remember:'44134442244323',commute:'44234432144433',deadline:'44344442344434',reliable:'32223331132332',afford:'33022430133220'},
+  mix:[
+   {a:'borrow',b:'lend',why:'You borrow from someone and lend to someone. Many languages use one verb for both, so the mistake is easy to make.',q:[['Can I ___ your pen for a minute?','borrow'],['She offered to ___ me her umbrella.','lend'],['We had to ___ money from the bank.','borrow'],['Never ___ him your car.','lend']]},
+   {a:'actually',b:'eventually',why:'“Actually” means in fact. “Eventually” means in the end, after some time.',q:[['He looks young, but he’s ___ fifty.','actually'],['We waited an hour, and ___ the bus came.','eventually'],['I thought it was hard, but it was ___ easy.','actually'],['Keep practising and you’ll ___ get it.','eventually']]},
+   {a:'sensible',b:'sensitive',why:'A sensible person makes good decisions. A sensitive person is easily hurt or notices feelings.',q:[['Wear ___ shoes, it’s a long walk.','sensible'],['Be kind, he’s very ___ about his accent.','sensitive'],['Saving some money each month is ___.','sensible'],['My skin is ___ to the sun.','sensitive']]}],
+  jobs:[['Unit 6: Money and work',12,'Friday'],['Mix-ups from last week',9,'Next lesson']]},
+ exam:{name:'B2 Exam group',code:'RIVER-84',
+  who:['Hana','Diego','Amira','Lukas','Priya','Jonas','Rosa','Kenji'],days:[6,5,0,3,7,4,5,2],
+  words:{affect:'11312141',effect:'11213141',raise:'41123214',rise:'31124213',economic:'43232434',economical:'32121323',although:'44344344',despite:'32233242',outcome:'44243434',thorough:'21022312'},
+  mix:[
+   {a:'affect',b:'effect',why:'“Affect” is usually the verb, “effect” usually the noun: something affects you, and that has an effect.',q:[['The weather can ___ your mood.','affect'],['The new rule had no ___ on prices.','effect'],['Lack of sleep will ___ your results.','affect'],['The medicine took ___ quickly.','effect']]},
+   {a:'raise',b:'rise',why:'You raise something. Things rise by themselves.',q:[['Please ___ your hand if you agree.','raise'],['Prices ___ every winter.','rise'],['They plan to ___ the rent.','raise'],['We watched the sun ___.','rise']]}],
+  jobs:[['Exam words, set 4',6,'Friday'],['Linking words',8,'Done']]}
+};
+for(const k in G)for(const m of G[k].mix)m.q=[0,1,3,2].map(i=>m.q[i]); // so answers don't simply alternate
+const TEXT='Working from home has changed how companies hire. Many employees no longer commute, and some have moved to smaller towns where housing is affordable. Managers worry about productivity, but recent surveys suggest that flexible schedules often improve concentration. The biggest challenge is isolation: people miss casual conversations with their colleagues.';
+const PLAIN=new Set('working companies another because through between without however already different something everyone together important children yourself sometimes smaller biggest changed recent people'.split(' '));
+const pick=t=>[...new Set((t.toLowerCase().match(/[a-zà-ÿ]{7,}/g)||[]).filter(w=>!PLAIN.has(w)))].slice(0,14);
+
+const start=(old={})=>{
+const S=Object.assign({g:'evening',m:0,at:0,right:0,given:null,text:TEXT,found:pick(TEXT),off:[],due:'Friday',sent:{evening:[],exam:[]},f:['','','','']},old);
+window.claude?.hot?.snapshot?.(()=>S);
+let timer;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,4000)};
+const copy=(t,ok)=>{const no=()=>toast('Copying is blocked here. Select the text and copy it by hand.');try{navigator.clipboard.writeText(t).then(()=>toast(ok),no)}catch{no()}};
+const g=()=>G[S.g];
+const val=(w,i)=>+g().words[w][i];
+const mixed=m=>g().who.map((_,i)=>i).filter(i=>val(m.a,i)===1&&val(m.b,i)===1);
+const mixes=()=>[...g().mix].sort((x,y)=>mixed(y).length-mixed(x).length);
+const missed=i=>Object.keys(g().words).filter(w=>val(w,i)===1);
+const known=i=>Object.keys(g().words).filter(w=>val(w,i)===4);
+const need=i=>(g().days[i]===0?100:0)+missed(i).length*5-g().days[i];
+const order=()=>g().who.map((_,i)=>i).sort((x,y)=>need(y)-need(x));
+const says=i=>{const n=missed(i).length,d=g().days[i];return d===0?['flag','Hasn’t practised this week']:n>=4&&d>=4?['flag',`Practises often, still stuck on ${n} words`]:n>=4?['flag',`Keeps missing ${n} words`]:n===0?['good','No repeated mistakes']:['',`Keeps missing ${n} ${n===1?'word':'words'}`]};
+const week=i=>{const d=g().days[i];return `<span class="week" role="img" aria-label="Practised ${d} of 7 days">${[0,1,2,3,4,5,6].map(k=>`<i class="${(k*3)%7<d?'on':''}"></i>`).join('')}</span>`};
+const go=h=>{location.hash=h};
+
+const draw=()=>{
+ const G0=g(),N=G0.who.length,top=mixes()[0];
+ $('group').innerHTML=Object.entries(G).map(([k,v])=>`<option value="${k}"${k===S.g?' selected':''}>${v.name}, ${v.who.length} students</option>`).join('');
+ $('finding').textContent=`${mixed(top).length} of ${N} students mix up “${top.a}” and “${top.b}”`;
+ $('why').textContent=top.why;
+ $('chart').innerHTML=`<thead><tr><th class="name"><span hidden>Word</span></th>${G0.who.map((n,i)=>`<th scope="col"><button data-s="${i}">${n}</button></th>`).join('')}</tr></thead><tbody>${Object.keys(G0.words).map(w=>`<tr><th scope="row" class="name">${w}</th>${G0.who.map((n,i)=>{const v=val(w,i),t=['not practised yet','keeps missing it','getting there','nearly there','knows it'][v];return `<td class="${v===1?'miss':''}" title="${n}, ${w}: ${t}" aria-label="${t}">${v===1?'✕':v?`<i style="width:${[0,0,35,65,100][v]}%"></i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ const jobs=[...S.sent[S.g].map(j=>[j.t,0,j.d]),...G0.jobs];
+ $('jobs').innerHTML=jobs.map(([t,n,d])=>`<li><div class="split"><strong>${esc(t)}</strong><span class="note">${d==='Done'?'Finished':'Ready by: '+esc(d.toLowerCase()).replace('friday','Friday')}</span></div><div class="bar"><i style="width:${n/N*100}%"></i></div><span class="note">${n?`${n} of ${N} have finished`:'Just sent, nobody has started yet'}</span></li>`).join('');
+ $('nudge').innerHTML=order().slice(0,3).map(i=>`<li><button class="link" data-s="${i}">${G0.who[i]}</button><span>${says(i)[1]}</span></li>`).join('');
+ $('people').innerHTML=order().map(i=>`<li><h3>${G0.who[i]}</h3>${week(i)}<span class="what ${says(i)[0]}">${says(i)[1]}</span><button data-s="${i}" aria-label="Open ${G0.who[i]}">Open</button></li>`).join('');
+ $('i-group').textContent=G0.name;$('code').textContent=G0.code;
+};
+const drawStudent=i=>{
+ const n=g().who[i],mx=mixes().filter(m=>mixed(m).includes(i)),paired=new Set(mx.flatMap(m=>[m.a,m.b])),rest=missed(i).filter(w=>!paired.has(w)),kn=known(i);
+ $('s-name').textContent=n;$('s-line').textContent=says(i)[1]+'. Knows '+kn.length+' of '+Object.keys(g().words).length+' class words well.';
+ $('s-miss').innerHTML=[...mx.map(m=>`<li><h3>Mixes up ${m.a} and ${m.b}</h3><p>${m.why}</p><div><button class="link" data-x="${g().mix.indexOf(m)}">See the exercise</button></div></li>`),...rest.map(w=>`<li><h3>${w}</h3><p class="note">Missed several times. It keeps coming back in practice.</p></li>`)].join('')||'<li>No repeated mistakes. A harder word list might suit this student.</li>';
+ $('s-send').hidden=!missed(i).length;$('s-send').onclick=()=>toast(`Practice sent to ${n} (demo)`);
+ $('s-week').innerHTML=week(i)+`<p class="note">${g().days[i]} of 7 days</p>`;
+ $('s-knows').innerHTML=kn.map(w=>`<span class="hl">${w}</span>`).join(', ')||'Nothing yet';
+};
+const drawEx=()=>{
+ const m=g().mix[S.m]||g().mix[0],end=S.at>=m.q.length;
+ $('x-title').textContent=`${m.a} or ${m.b}?`;$('x-why').textContent=m.why;
+ $('x-send').textContent=`Send to the ${mixed(m).length} students who need it`;
+ if(end){$('x-at').textContent='Finished';$('x-q').textContent=`${S.right} of ${m.q.length} right`;$('x-opts').innerHTML='<button data-again>Try again</button>';$('x-say').textContent='A student would see these words again tomorrow, then in three days.';return}
+ const [q,a]=m.q[S.at];
+ $('x-at').textContent=`Question ${S.at+1} of ${m.q.length}`;$('x-q').textContent=q.replace('___',S.given?a:'_____');
+ $('x-opts').innerHTML=[m.a,m.b].map(w=>`<button data-a="${w}" class="${S.given?(w===a?'yes':w===S.given?'no':''):''}">${w}</button>`).join('');
+ $('x-say').innerHTML=S.given?`<span class="row"><span class="${S.given===a?'good':'flag'}">${S.given===a?'Correct':`It’s “${a}”`}</span><button data-next>Next</button></span>`:'';
+};
+const chosen=()=>S.found.filter(w=>!S.off.includes(w));
+const drawWords=()=>{
+ const n=chosen().length;
+ $('w-note').textContent=S.found.length?'Tap a word to leave it out.':'No longer words found. Paste a few sentences first.';
+ $('words').innerHTML=S.found.map(w=>`<button data-w="${esc(w)}" aria-pressed="${!S.off.includes(w)}">${S.off.includes(w)?esc(w):`<span class="hl">${esc(w)}</span>`}</button>`).join('');
+ $('send').disabled=!n;$('send').textContent=n?`Assign ${n} ${n===1?'word':'words'} to ${g().name}`:'Choose at least one word';
+};
+const VIEWS=['class','students','student','exercise','assign','invite','feedback'];
+const show=()=>{
+ const [,h='class',n]=/^#([a-z]+)-?(\d+)?$/.exec(location.hash)||[],v=VIEWS.includes(h)?h:'class';
+ for(const x of VIEWS)$('v-'+x).hidden=x!==v;
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash==='#'+({student:'students',exercise:'class'}[v]||v);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ draw();drawWords();if(v==='student')drawStudent(Math.min(+n||0,g().who.length-1));if(v==='exercise')drawEx();
+};
+const openEx=m=>{S.m=m;S.at=0;S.right=0;S.given=null;go('exercise')};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.s!==undefined)go('student-'+d.s);
+ else if(d.x!==undefined)openEx(+d.x);
+ else if(d.w!==undefined){S.off=S.off.includes(d.w)?S.off.filter(w=>w!==d.w):[...S.off,d.w];drawWords();document.querySelector(`[data-w="${CSS.escape(d.w)}"]`)?.focus()}
+ else if(d.a!==undefined&&!S.given){S.given=d.a;if(d.a===g().mix[S.m].q[S.at][1])S.right++;drawEx();document.querySelector('[data-next]').focus()}
+ else if(d.next!==undefined){S.at++;S.given=null;drawEx();$('x-opts').querySelector('button').focus()}
+ else if(d.again!==undefined){S.at=0;S.right=0;drawEx()}
+});
+$('group').onchange=e=>{S.g=e.target.value;S.m=0;show()};
+$('fix').onclick=()=>openEx(g().mix.indexOf(mixes()[0]));
+$('x-send').onclick=()=>{const m=g().mix[S.m];S.sent[S.g].unshift({t:`${m.a} or ${m.b}?`,d:'Next lesson'});go('class');toast('Exercise sent (demo). It’s now under Assignments.')};
+$('find').onclick=()=>{S.found=pick(S.text);S.off=[];drawWords()};
+$('send').onclick=()=>{S.sent[S.g].unshift({t:`${chosen().length} words: ${chosen().slice(0,3).join(', ')}${chosen().length>3?' and more':''}`,d:S.due});go('class');toast('Assigned (demo). It’s now under Assignments.')};
+$('copycode').onclick=()=>copy(g().code,'Code copied');
+$('text').value=S.text;$('text').oninput=e=>S.text=e.target.value;
+$('due').value=S.due;$('due').onchange=e=>S.due=e.target.value;
+S.f.forEach((t,i)=>{$('f'+i).value=t;$('f'+i).oninput=e=>S.f[i]=e.target.value});
+$('copy').onclick=()=>copy(['How I check vocabulary today','What I would use','What is missing or would stop me','Who I teach'].map((q,i)=>`${q}:\n${S.f[i]||'-'}`).join('\n\n'),'Copied. Now paste it into a message.');
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();
+};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}</script>
+</body>
+</html>
