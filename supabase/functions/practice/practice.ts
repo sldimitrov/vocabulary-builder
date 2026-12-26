@@ -3,7 +3,10 @@ import {
   alternatives, buildCustomQuestion, buildPairs, buildQuestion, goodSynonyms, introduce, isTranslated, mixed, poolFor, shuffle,
   type Candidate, type CustomFacts, type Facts, type Supplies,
 } from './questions.ts'
-import { SPRINT_SECONDS, isRight, keyOf, matchScore, sprintScore, type Kind, type Mode, type Question, type Result, type Round, type WordRef } from './rules.ts'
+import {
+  SPRINT_SECONDS, isRight, keyOf, matchScore, placementLevel, sprintScore,
+  type Kind, type Mode, type PlacementWord, type Question, type Result, type Round, type WordRef, type Words,
+} from './rules.ts'
 import { knownSchedule, newSchedule, review, type Schedule } from './schedule.ts'
 
 /** Calls one of the database functions in the practice migration. */
@@ -11,7 +14,7 @@ export type Rpc = (name: string, args: Record<string, unknown>) => Promise<any>
 /** Something the app should not have sent. The message is for developers. */
 export class BadRequest extends Error {}
 
-type Queued = WordRef & { level: number | null; dueAt: string | null; started: boolean }
+type Queued = WordRef & { level: number | null; dueAt: string | null; started: boolean; own: boolean }
 
 const MODES: unknown[] = ['practice', 'sprint', 'match', 'spelling'] satisfies Mode[]
 /** About three minutes: up to 5 new words, asked twice, and the rest are words that are due. */
@@ -20,7 +23,7 @@ const SESSION_QUESTIONS = 15
 const SPRINT_QUESTIONS = 50
 const PAIRS = 6
 const SPELLING_WORDS = 8
-/** Level for someone whose words don't tell us yet: A2, where our first students start. */
+/** Level for someone who hasn't set one, and whose words don't tell us yet: A2, where our first students start. */
 const DEFAULT_LEVEL = 2
 /** Answers travel over slow connections, so the last ones may arrive after the minute is over. */
 const SPRINT_GRACE_SECONDS = 15
@@ -37,8 +40,10 @@ export async function handle(rpc: Rpc, person: string, input: unknown, now = Dat
   if (!isObject(input)) throw new BadRequest('Expected an object')
   if (input.action === 'start') {
     if (!MODES.includes(input.mode)) throw new BadRequest('Unknown mode')
-    return start(rpc, person, input.mode as Mode, now)
+    if (input.words !== undefined && input.words !== 'group' && input.words !== 'own') throw new BadRequest('Unknown words')
+    return start(rpc, person, input.mode as Mode, input.words, now)
   }
+  if (input.action === 'place') return place(rpc, person, input, now)
   if (!isUuid(input.round)) throw new BadRequest('Unknown round')
   switch (input.action) {
     case 'answer': return answer(rpc, person, input.round, input, now)
@@ -50,20 +55,29 @@ export async function handle(rpc: Rpc, person: string, input: unknown, now = Dat
 
 // Starting --------------------------------------------------------------------------------------
 
-async function start(rpc: Rpc, person: string, mode: Mode, now: number): Promise<Round> {
-  const queue: Queued[] = await rpc('practice_queue', { person })
+async function start(rpc: Rpc, person: string, mode: Mode, words: Words | undefined, now: number): Promise<Round> {
+  const [queue, level]: [Queued[], number | null] = await Promise.all([rpc('practice_queue', { person }), rpc('practice_level', { person })])
   const { questions, intros = [] } =
-    mode === 'practice' ? await session(rpc, queue, now)
-    : mode === 'sprint' ? { questions: await sprint(rpc, queue) }
-    : mode === 'match' ? { questions: await match(rpc, queue) }
-    : { questions: await spelling(rpc, queue) }
+    mode === 'practice' ? await session(rpc, words ? queue.filter((w) => w.own === (words === 'own')) : queue, now, words === 'own' && level ? { person, level } : null)
+    : mode === 'sprint' ? { questions: await sprint(rpc, queue, level) }
+    : mode === 'match' ? { questions: await match(rpc, queue, level) }
+    : { questions: await spelling(rpc, queue, level) }
   // Nothing to play means nothing to keep.
   const id: string = questions.length ? await rpc('create_round', { person, mode, questions }) : ''
   return { id, mode, intros, questions }
 }
 
-async function session(rpc: Rpc, queue: Queued[], now: number) {
+/** `suggest` fills up with new words at someone's level, but only while the words that are due leave room. */
+async function session(rpc: Rpc, queue: Queued[], now: number, suggest: { person: string; level: number } | null) {
   const fresh = queue.filter((w) => !w.started).slice(0, NEW_WORDS)
+  if (suggest) {
+    const waiting = queue.filter((w) => w.started && Date.parse(w.dueAt!) <= now).length
+    const amount = Math.min(NEW_WORDS - fresh.length, Math.floor((SESSION_QUESTIONS - waiting) / 2) - fresh.length)
+    if (amount > 0) {
+      const found: (WordRef & { level: number })[] = await rpc('suggest_words', { person: suggest.person, from_level: suggest.level, amount })
+      fresh.push(...found.map((w) => ({ ...w, dueAt: null, started: false, own: true })))
+    }
+  }
   const due = queue.filter((w) => w.started && Date.parse(w.dueAt!) <= now).slice(0, SESSION_QUESTIONS - 2 * fresh.length)
   const facts = await factsFor(rpc, [...fresh, ...due])
   const find = (words: Queued[]) => words.flatMap((w) => facts.get(keyOf(w)) ?? [])
@@ -76,20 +90,20 @@ async function session(rpc: Rpc, queue: Queued[], now: number) {
   return { intros: newWords.map(introduce), questions: [...shuffle(first), ...shuffle(rounds.flatMap((r) => r[1] ?? []))] }
 }
 
-async function sprint(rpc: Rpc, queue: Queued[]) {
-  const words = (await gameWords(rpc, queue, 40, 160)).filter((w) => goodSynonyms(w).length).slice(0, SPRINT_QUESTIONS + 10)
+async function sprint(rpc: Rpc, queue: Queued[], level: number | null) {
+  const words = (await gameWords(rpc, queue, level, 40, 160)).filter((w) => goodSynonyms(w).length).slice(0, SPRINT_QUESTIONS + 10)
   return ask(words, 'synonym', await suppliesFor(rpc, words), SPRINT_QUESTIONS)
 }
 
-async function match(rpc: Rpc, queue: Queued[]) {
-  const words = (await gameWords(rpc, queue, 20, 80)).filter((w) => goodSynonyms(w).length).slice(0, PAIRS * 6)
+async function match(rpc: Rpc, queue: Queued[], level: number | null) {
+  const words = (await gameWords(rpc, queue, level, 20, 80)).filter((w) => goodSynonyms(w).length).slice(0, PAIRS * 6)
   const related = await relatedTo(rpc, words.flatMap((w) => [w.lemma, goodSynonyms(w)[0]!.lemma]))
   return buildPairs(words, related, PAIRS)
 }
 
-async function spelling(rpc: Rpc, queue: Queued[]) {
+async function spelling(rpc: Rpc, queue: Queued[], level: number | null) {
   const own = shuffle([...(await factsFor(rpc, shuffle(queue).slice(0, 40))).values()])
-  const extra = own.length < SPELLING_WORDS ? await gameWords(rpc, queue, 0, 20) : []
+  const extra = own.length < SPELLING_WORDS ? await gameWords(rpc, queue, level, 0, 20) : []
   return [...own, ...extra.filter((w) => !own.some((o) => 'wordId' in o && o.wordId === w.wordId))]
     .flatMap((w) => ('wordId' in w ? buildQuestion(w, 'spelling', NO_OPTIONS) : buildCustomQuestion(w, 'spelling', NO_OPTIONS)) ?? [])
     .slice(0, SPELLING_WORDS)
@@ -100,9 +114,9 @@ function ask(words: Facts[], kind: Kind, supplies: Supplies, max: number) {
 }
 
 /** The person's own words mixed with others around their level. */
-async function gameWords(rpc: Rpc, queue: Queued[], own: number, others: number): Promise<Facts[]> {
+async function gameWords(rpc: Rpc, queue: Queued[], set: number | null, own: number, others: number): Promise<Facts[]> {
   const levels = queue.flatMap((w) => w.level ?? [])
-  const level = levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : DEFAULT_LEVEL
+  const level = set ?? (levels.length ? Math.round(levels.reduce((a, b) => a + b, 0) / levels.length) : DEFAULT_LEVEL)
   const wish = { pos: null, from: Math.max(1, level - 1), to: Math.min(6, level + 1), count: others }
   const [random]: Candidate[][] = await rpc('random_words', { wishes: [wish] })
   const mine = shuffle(queue.filter((w) => w.wordId)).slice(0, own)
@@ -146,6 +160,18 @@ async function suppliesFor(rpc: Rpc, words: (Facts | CustomFacts)[], queue: Queu
     others.length ? (rpc('custom_word_facts', { ids: others }) as Promise<CustomFacts[]>) : [],
   ])
   return { pools: new Map([...wishes.keys()].map((key, i) => [key, pools[i]!])), related, own }
+}
+
+// Placement -------------------------------------------------------------------------------------
+
+async function place(rpc: Rpc, person: string, { shown, known }: Record<string, unknown>, now: number) {
+  const isId = (value: unknown): value is string => typeof value === 'string' && value.length <= 100
+  const isWord = (value: unknown): value is PlacementWord => isObject(value) && isId(value.wordId) && isCount(value.level, 6) && value.level >= 1
+  if (!Array.isArray(shown) || shown.length > 60 || !shown.every(isWord) || !Array.isArray(known) || !known.every(isId)) throw new BadRequest('Invalid placement')
+  const marked = new Set(known)
+  const level = placementLevel(shown, marked)
+  await rpc('save_placement', { person, level, known: shown.map((w) => w.wordId).filter((id) => marked.has(id)), card: knownSchedule(now) })
+  return { level }
 }
 
 // Playing ---------------------------------------------------------------------------------------

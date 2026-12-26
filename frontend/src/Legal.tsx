@@ -6,20 +6,20 @@ export function Privacy() {
     <main className="legal">
       <h1>Privacy notice</h1>
       <p>Last changed on 26 December 2026</p>
-      <p>Vocabulary Builder helps students practise words from their lessons. We collect only what the app needs for that. There are no adverts and no tracking, and we don’t sell your information.</p>
+      <p>Staywords helps students practise words from their lessons. We collect only what the app needs for that. There are no adverts and no tracking, and we don’t sell your information.</p>
 
       <h2>What we keep</h2>
       <ul>
-        <li><b>Your account:</b> your name, your email address, and whether you’re a student or a teacher. Your password is stored scrambled, so nobody can read it.</li>
+        <li><b>Your account:</b> your name, your email address, whether you’re a student or a teacher, and your level if you set one. Your password is stored scrambled, so nobody can read it.</li>
         <li><b>Your groups:</b> which groups you’re in. If you teach, also their names, word lists and your own words.</li>
-        <li><b>Your practice:</b> every answer you give, whether it was right, and when. From this we work out which words to show you, your progress, scores and stamps.</li>
+        <li><b>Your practice:</b> the words you add yourself, every answer you give, whether it was right, and when. From this we work out which words to show you, your progress, scores and stamps.</li>
         <li><b>Technical records:</b> the companies that run our servers log things like your internet address (IP) and browser, to keep the service safe and working.</li>
       </ul>
       <p>Your browser also remembers that you’re signed in, and whether you turned sounds off. We don’t use cookies to follow you.</p>
 
       <h2>Who can see it</h2>
       <ul>
-        <li><b>Your teacher</b> sees your name, the days you practise, and how you’re doing with the words on your group’s lists, including your wrong answers. They can’t see your email, your scores or your other words.</li>
+        <li><b>Your teacher</b> sees your name, the days you practise, and how you’re doing with the words on your group’s lists, including your wrong answers. If a word you added yourself is on one of those lists, that includes your earlier answers on it. They can’t see your email, your level, your scores or your other words.</li>
         <li><b>Your students</b> see your name, your groups and your lists. They can’t see your email.</li>
         <li><b>Other students</b> in your group can’t see you.</li>
         <li><b>We</b> can see what’s stored when we need to fix a problem or answer a request.</li>
@@ -43,7 +43,7 @@ export function Privacy() {
       <p>You can ask us for a copy of your information, and to correct it, delete it, or stop using it. You can change your name yourself in your profile. If you think we handle your information badly, you can also complain to the data protection authority in your country.</p>
 
       <h2>Age</h2>
-      <p>Vocabulary Builder is for people aged 16 or over.</p>
+      <p>Staywords is for people aged 16 or over.</p>
 
       <h2 id="contact">Contact us</h2>
       <p>Reply to the email you got from us when you signed up. Write from the address you sign in with, so we know the account is yours.</p>
@@ -55,7 +55,7 @@ export function Credits() {
   return (
     <main className="legal">
       <h1>Credits and licences</h1>
-      <p>Vocabulary Builder is built on work that other people share freely. Thank you to all of them.</p>
+      <p>Staywords is built on work that other people share freely. Thank you to all of them.</p>
 
       <h2>Words and meanings</h2>
       <p>
@@ -90,7 +90,7 @@ export function Credits() {
 export function PublicPage({ page: Page }: { page: () => React.JSX.Element }) {
   return (
     <>
-      <header className="top"><a href="/" className="brand"><span className="marked">Vocabulary</span> Builder</a></header>
+      <header className="top"><a href="/" className="brand"><span className="marked">Stay</span>words</a></header>
       <Page />
     </>
   )

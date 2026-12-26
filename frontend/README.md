@@ -1,4 +1,4 @@
-# Vocabulary Builder frontend
+# Staywords frontend
 
 React, TypeScript and Vite, with Supabase as the backend.
 

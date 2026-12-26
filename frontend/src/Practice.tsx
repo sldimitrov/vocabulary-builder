@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { keyOf, type Intro, type Round } from '../../supabase/functions/practice/rules.ts'
+import { keyOf, type Intro, type Round, type Words } from '../../supabase/functions/practice/rules.ts'
 import { useFinish } from './lib/play.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
 import { posName } from './lib/words.ts'
@@ -8,24 +8,30 @@ import { Finished, Marked, Quiz, Screen, Waiting } from './Play.tsx'
 import { Icon } from './Icon.tsx'
 import { Speak } from './Speak.tsx'
 
-export function Practice() {
-  const { round, turn, restart } = useRound('practice')
-  if (!round.data) return <Waiting title="Practice" failed={round.isError} retry={() => round.refetch()} />
+export function Practice({ words }: { words: Words }) {
+  const { round, turn, restart } = useRound('practice', words)
+  const own = words === 'own'
+  const title = own ? 'My words' : 'Practice'
+  if (!round.data) return <Waiting title={title} failed={round.isError} retry={() => round.refetch()} />
   if (round.data.questions.length === 0) {
     return (
-      <Screen title="Practice">
+      <Screen title={title}>
         <div className="finish">
           <h2>Nothing is due</h2>
-          <p>New words from your teacher come up here, and words you’ve practised come back just before you’d forget them.</p>
-          <div className="buttons"><Link to="/" className="button"><Icon name="home" />Back to home</Link></div>
+          <p>{own ? 'Add words you like in the dictionary, or find your level to get new ones.' : 'New words from your teacher come up here.'} Words you’ve practised come back just before you’d forget them.</p>
+          <div className="buttons">
+            {own && <Link to="/dictionary" className="button"><Icon name="book" />Open the dictionary</Link>}
+            {own && <Link to="/placement" className="button"><Icon name="target" />Find my level</Link>}
+            <Link to="/" className="button"><Icon name="home" />Back to home</Link>
+          </div>
         </div>
       </Screen>
     )
   }
-  return <PracticeRound key={turn} round={round.data} again={restart} />
+  return <PracticeRound key={turn} title={title} round={round.data} again={restart} />
 }
 
-function PracticeRound({ round, again }: { round: Round; again: () => void }) {
+function PracticeRound({ title, round, again }: { title: string; round: Round; again: () => void }) {
   const save = useSaveRound(round.id)
   const finish = useFinish(save.finish)
   const [at, setAt] = useState(0)
@@ -41,7 +47,7 @@ function PracticeRound({ round, again }: { round: Round; again: () => void }) {
 
   if (done) {
     return (
-      <Finished title="Practice" finish={finish} save={save} again={{ label: 'Practise more', run: again }}>
+      <Finished title={title} finish={finish} save={save} again={{ label: 'Practise more', run: again }}>
         {({ correct, total }) => total === 0 ? (
           <>
             <h2>You knew all of those</h2>
@@ -68,7 +74,7 @@ function PracticeRound({ round, again }: { round: Round; again: () => void }) {
     }
     return <Introduce key={at} intro={intro} count={`Word ${at + 1} of ${round.intros.length}`} failed={save.failed} onLearn={() => setAt(at + 1)} onKnown={know} />
   }
-  return <Quiz title="Practice" asked={without(known)} failed={save.failed} onAnswer={save.answer} onDone={end} />
+  return <Quiz title={title} asked={without(known)} failed={save.failed} onAnswer={save.answer} onDone={end} />
 }
 
 function Introduce({ intro, count, failed, onLearn, onKnown }: { intro: Intro; count: string; failed: boolean; onLearn: () => void; onKnown: () => void }) {

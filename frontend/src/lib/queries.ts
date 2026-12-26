@@ -72,11 +72,24 @@ export function useSetTeacher(userId: string) {
   })
 }
 
-/** A word they have practised. What the my_words function in the database returns, from A to Z. */
+export function useSetLevel(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (level: number) => supabase.from('profiles').update({ level }).eq('id', userId).throwOnError(),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['practice-summary'] }),
+  })
+}
+
+/** A word they have practised or picked. What the my_words function in the database returns, from A to Z. */
 export type MyWord = {
-  id: number
-  /** Null for a teacher's own word. */
+  /** Null until it's practised. */
+  id: number | null
+  /** Null for a teacher's own word, like synsetId. */
   wordId: string | null
+  synsetId: string | null
+  /** False when it comes from one of their groups. */
+  own: boolean
+  started: boolean
   term: string
   pos: string | null
   level: number | null
@@ -84,7 +97,7 @@ export type MyWord = {
   known: boolean
   /** How long it now stays away between reviews. */
   days: number
-  dueAt: string
+  dueAt: string | null
   addedAt: string
 }
 
@@ -97,6 +110,19 @@ export function useMyWords(userId: string) {
     },
   })
 }
+
+/** For a dictionary word in one meaning. */
+function useOwnWordChange(change: (word: { wordId: string; synsetId: string }) => Promise<unknown>) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: change,
+    onSuccess: () => Promise.all(['my-words', 'practice-summary', 'rewards'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+export const usePickWord = () =>
+  useOwnWordChange(async ({ wordId, synsetId }) => supabase.from('own_words').insert({ word_id: wordId, synset_id: synsetId }).throwOnError())
+export const useUnpickWord = () =>
+  useOwnWordChange(async ({ wordId, synsetId }) => supabase.rpc('remove_own_word', { word_id: wordId, synset_id: synsetId }).throwOnError())
 
 /** Decides where a day begins. Some browsers don't know where they are. */
 const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC'

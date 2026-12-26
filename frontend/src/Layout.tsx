@@ -16,7 +16,7 @@ export function Layout() {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand"><span className="marked">Vocabulary</span> Builder</Link>
+        <Link to="/" className="brand"><span className="marked">Stay</span>words</Link>
         {/* On a phone this is the bar at the bottom of the screen. */}
         <nav aria-label="Main">
           {PAGES.map((page) => (

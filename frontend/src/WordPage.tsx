@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
 import { useWord, type WordLink } from './lib/queries.ts'
 import { levelName, posName } from './lib/words.ts'
+import { PickWord } from './OwnWords.tsx'
 import { Speak } from './Speak.tsx'
 import { Failed, Loader } from './Status.tsx'
 
-export function WordPage({ id }: { id: string }) {
+export function WordPage({ id, userId }: { id: string; userId: string }) {
   const word = useWord(id)
 
   if (word.isPending) return <main><Loader /></main>
@@ -41,6 +42,7 @@ export function WordPage({ id }: { id: string }) {
               <Words label="Close in meaning" words={sense.similar} />
               <Words label="Opposite" words={sense.antonyms} />
             </dl>
+            <PickWord userId={userId} wordId={id} synsetId={sense.id} />
           </li>
         ))}
       </ol>

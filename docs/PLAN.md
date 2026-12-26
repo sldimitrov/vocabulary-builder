@@ -21,7 +21,7 @@ The browser talks to the database directly, except for practice and games (see b
 | Table | Holds |
 | --- | --- |
 | `auth.users` | Email and password. Managed by Supabase, never readable by other people |
-| `profiles` | One per account: the name, and whether they teach. Created automatically at sign-up |
+| `profiles` | One per account: the name, whether they teach, and their level. Created automatically at sign-up |
 | `groups` | Name and join code |
 | `memberships` | Who is in which group, and their role there |
 | `synsets` | Dictionary meanings: explanation, examples, and whether it's too sensitive to teach |
@@ -31,6 +31,7 @@ The browser talks to the database directly, except for practice and games (see b
 | `lists` | A group's word lists: title and the day to know them by |
 | `custom_words` | A group's own words and phrases, with an explanation or a translation |
 | `list_items` | What's on a list: a dictionary word in one meaning, or a custom word |
+| `own_words` | Dictionary words people picked themselves, in one meaning |
 | `cards` | One word in one person's practice, with when it's due |
 | `rounds` | One session or game, and its score. Its questions are dropped when it ends |
 | `answers` | Every answer given: question type, what was given, right or wrong, when |
@@ -41,6 +42,8 @@ How access works:
 - Policies ask `private.my_groups(role)` which groups the person is in. Reuse it for new tables that belong to a group.
 - Lists, their words and custom words carry a `group_id`: members read, the teacher changes. `list_items` has to match the group of both its list and its custom word, so groups can't be mixed.
 - `import_lists` turns a pasted table into lists, all or nothing. It runs with the caller's own rights, so the policies above decide. `frontend/src/lib/paste.ts` reads the table in the browser.
+- `own_words` can only be read and added to by their owner, and are removed through `remove_own_word`, which also drops the card.
+- **`profiles` is read column by column**, because teachers can read their students' rows. `level` is left out, and people get their own through `practice_summary`. A new column is private until it's granted.
 - Everyone signed in can read the dictionary, and nobody can change it from the app. The app reads it through `search_words` and `word_details`.
 
 ## Practice and games
@@ -51,6 +54,7 @@ How access works:
 - The right answers do travel to the browser with the questions, so that play reacts at once. A student who digs in the browser's tools could read them.
 - `index.ts` checks who is asking. It uses the secret key, which skips the access rules, so every database function it calls gets that person's id.
 - `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`, My words comes from `my_words`, and rewards from `my_rewards`. All three only ever return the caller's own; Supabase's security check warns about them, as expected.
+- `private.practice_words` decides what counts as someone's own word and what as their group's. Home, My words and practice all use it.
 - Teachers get their view from `group_progress`. It returns nothing to anyone who doesn't teach that group, and nothing about words that aren't on its lists. `frontend/src/TeacherSees.tsx` tells students what it shows, so **change them together**.
 - Rewards aren't stored. `my_rewards` counts what someone did each day, and `frontend/src/lib/rewards.ts` turns that into XP, quests and stamps. **Changing a rule there changes everyone's past rewards**, including which quests they had. `my_rewards` also repeats the rules of `schedule.ts` in SQL; a test checks that they agree.
 - `rules.ts` is shared with the browser. Keep it free of imports.
@@ -130,7 +134,10 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Teachers paste word tables, and see a preview before anything is saved | The first teacher's material is a table of 617 pairs. Pasting needs no dependency or service; file upload can use the same preview later |
 | 2026-12-26 | A teacher's translation is saved as the explanation of the group's own word (part of D4) | No new tables, and no wrong guesses: matching her words to dictionary meanings by their Bulgarian found 358 of 530, some of them wrong |
 | 2026-12-26 | A Gmail account sends the emails for now, through custom SMTP in Supabase | There's no name or domain yet, and Resend only reaches students with a domain. Only Supabase settings change when that's decided (D6) |
+| 2026-12-26 | Own words have their own practice, next to the group's (was one queue) | A pasted table can hold 600 words: mixed together, own words would wait for months or slow down the homework |
+| 2026-12-26 | Own words come from the dictionary only, for now | Typed ones belong to a group today, so personal ones need more tables and access rules |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
+| 2026-12-26 | The app is called Staywords, at `staywords.app` (was half of D6) | It says what the app is for, and a quick search found no other app using it. Trademarks haven't been checked. The domain is registered at Porkbun |
 
 ## Decisions open
 
@@ -147,4 +154,4 @@ On the free plan, Supabase pauses a project after about a week with little activ
 **Recommended: stay on the free plan while testing, and move to Pro ($25 a month) before real students join.** Pro never pauses and makes daily backups. A scheduled daily request would be free, but Supabase doesn't promise that it's enough, and there would still be no backups.
 
 **D6. Email service** *(before step 8)*
-Gmail is the stopgap: students see its address, and it has a daily limit. Once the app has a name and a domain, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.
+Gmail is the stopgap: students see its address, and it has a daily limit. Now that the app has its domain, `staywords.app`, move to a real email service. **Resend recommended**. The links in the emails open the Site URL set in Supabase, so change that along with the domain.

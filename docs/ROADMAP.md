@@ -13,7 +13,7 @@ For every idea, ask: **does it help a student remember a word next month?**
 | 3 ✓ | **Lists** | A teacher adds dictionary and custom words to a group, with or without a date, and students see them. Built and live. Still to try with real accounts. Pasting a word table is built too | 2 |
 | 4 ✓ | **Practice** | A student does a 3-minute session on listed words; every answer is recorded, and words come back on schedule. Built and live. So is My words. Both still to try with a real student account | 3 |
 | 5 ✓ | **Teacher's view** | The teacher sees who practised, how each word is going, and regular mistakes. Built and live. Still to try with a real teacher account | 4 |
-| 6 | **Own words** | Someone without a teacher takes the placement, adds words and gets new ones at their level | 4 |
+| 6 | **Own words** | Someone without a teacher takes the placement, adds words and gets new ones at their level. Built; the database and the practice function are live, the new screens go live with the next deploy | 4 |
 | 7 ✓ | **Games and rewards** | Sprint, Match and Spelling are built and live. So are XP, streak, ranks, quests and stamps. Still to try with a real student account | 4 |
 | 8 | **Ready for students** | The checklist below is done | D6, D8, D9 |
 
@@ -24,7 +24,7 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 ## Before real students join
 
 - [x] Emails reach students, and new accounts confirm theirs. Sent from Gmail for now
-- [ ] **Move emails to the app's own domain** (D6), once it has a name
+- [ ] **Move emails to `staywords.app`** (D6)
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [ ] The app is published on Vercel with its two variables, and Supabase knows the address
 - [x] Rename a group, remove a student, leave a group

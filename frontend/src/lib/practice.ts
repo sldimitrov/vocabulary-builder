@@ -1,19 +1,30 @@
 // Playing rounds. The practice function on the server picks the words, checks the answers and keeps the score.
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { rootRouteId, useRouteContext } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
-import type { Mode, Request, Result, Round, WordRef } from '../../../supabase/functions/practice/rules.ts'
+import type { Mode, PlacementWord, Request, Result, Round, WordRef, Words } from '../../../supabase/functions/practice/rules.ts'
 import { today } from './dates.ts'
 import { activityQuery } from './queries.ts'
 import { earnedBetween, rewardsFrom, type Activity, type Earned, type Rewards } from './rewards.ts'
 import { supabase } from './supabase.ts'
+import { levelName } from './words.ts'
 
 export type PracticeSummary = {
   /** Words that are due again. */
   due: number
-  /** Listed words not practised yet. */
+  /** Words not practised yet. */
   fresh: number
+  /** The part of those that no teacher gave them. */
+  own: { due: number; fresh: number }
+  /** 1 to 6 for A1 to C2. Null until they do the placement or pick one. */
+  level: number | null
   best: Partial<Record<Mode, number>>
+}
+
+/** What an own practice would hold, in a few words. Null when there's nothing in it. */
+export function ownText({ own, level }: PracticeSummary): string | null {
+  const parts = [own.due > 0 && `${own.due} to repeat`, own.fresh > 0 && `${own.fresh} new`].filter(Boolean)
+  return parts.length ? parts.join(', ') : level ? `New words at about ${levelName(level)}` : null
 }
 
 async function ask<T>(body: Request): Promise<T> {
@@ -46,12 +57,35 @@ export function usePracticeSummary(userId: string) {
   })
 }
 
+/** Eight words from each level, easy to hard. They stay the same while the screen is open. */
+export function usePlacementWords() {
+  return useQuery({
+    queryKey: ['placement'],
+    staleTime: Infinity,
+    gcTime: 0,
+    queryFn: async () => {
+      const { data } = await supabase.rpc('placement_words').throwOnError()
+      return data as (PlacementWord & { lemma: string })[]
+    },
+  })
+}
+
+/** Works out the level and keeps it, with the words they know. */
+export function usePlace() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ shown, known }: { shown: PlacementWord[]; known: string[] }) =>
+      ask<{ level: number }>({ action: 'place', shown: shown.map(({ wordId, level }) => ({ wordId, level })), known }),
+    onSuccess: () => Promise.all(['practice-summary', 'my-words', 'rewards'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+  })
+}
+
 /** Starts a round when the screen opens. `restart` gets a new one. */
-export function useRound(mode: Mode) {
+export function useRound(mode: Mode, words?: Words) {
   const [turn, setTurn] = useState(() => crypto.randomUUID())
   const round = useQuery({
-    queryKey: ['round', mode, turn],
-    queryFn: () => ask<Round>({ action: 'start', mode }),
+    queryKey: ['round', mode, words, turn],
+    queryFn: () => ask<Round>({ action: 'start', mode, words }),
     staleTime: Infinity, // a round must not change while it's being played
     gcTime: 0,
   })

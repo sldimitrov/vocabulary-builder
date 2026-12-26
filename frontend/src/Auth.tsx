@@ -79,7 +79,7 @@ export function Auth() {
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Vocabulary</span> Builder</p>
+        <p className="brand"><span className="marked">Stay</span>words</p>
         <h1>Words from your lessons, practised until they stick.</h1>
       </header>
 
@@ -162,7 +162,7 @@ export function NewPassword({ email, onDone }: { email: string; onDone: () => vo
   return (
     <main className="auth">
       <header>
-        <p className="brand"><span className="marked">Vocabulary</span> Builder</p>
+        <p className="brand"><span className="marked">Stay</span>words</p>
         <h1>Choose a new password</h1>
       </header>
       <form className="panel" onSubmit={submit}>
