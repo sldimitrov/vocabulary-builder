@@ -1,23 +1,28 @@
 // Pages anyone can read, also before signing up. They're shown outside the router then, so use plain links here.
 
+import { LanguageSwitch } from './LanguageSwitch.tsx'
+import { CreditsBg, PrivacyBg } from './LegalBg.tsx'
+import { currentLanguage } from './lib/i18n.ts'
 import { Logo } from './Logo.tsx'
 
-/** Keep in step with what the app really stores and who can see it, and change the date when the meaning changes. */
+/** Keep in step with what the app really stores and who can see it, and change the date when the meaning changes. The Bulgarian is in LegalBg.tsx. */
 export function Privacy() {
+  if (currentLanguage() === 'bg') return <PrivacyBg />
   return (
     <main className="legal">
       <h1>Privacy notice</h1>
-      <p>Last changed on 26 December 2026</p>
+      <p>Last changed on 27 December 2026</p>
       <p>Staywords helps students practise words from their lessons. We collect only what the app needs for that. There are no adverts and no tracking, and we don’t sell your information.</p>
+      <p>Staywords is run by <b>Slavi Dimitrov</b>, who is responsible for your information. That’s who “we” means here.</p>
 
       <h2>What we keep</h2>
       <ul>
-        <li><b>Your account:</b> your name, your email address, whether you’re a student or a teacher, and your level if you set one. Your password is stored scrambled, so nobody can read it.</li>
+        <li><b>Your account:</b> your name, your email address, whether you’re a student or a teacher, the app’s language, and your level if you set one. Your password is stored scrambled, so nobody can read it.</li>
         <li><b>Your groups:</b> which groups you’re in. If you teach, also their names, word lists and your own words.</li>
         <li><b>Your practice:</b> the words you add yourself, every answer you give, whether it was right, and when. From this we work out which words to show you, your progress, scores and stamps.</li>
         <li><b>Technical records:</b> the companies that run our servers log things like your internet address (IP) and browser, to keep the service safe and working.</li>
       </ul>
-      <p>Your browser also remembers that you’re signed in, and whether you turned sounds off. We don’t use cookies to follow you.</p>
+      <p>Your browser also remembers that you’re signed in, your language, and whether you turned sounds off. We don’t use cookies to follow you.</p>
 
       <h2>Who can see it</h2>
       <ul>
@@ -55,6 +60,7 @@ export function Privacy() {
 }
 
 export function Credits() {
+  if (currentLanguage() === 'bg') return <CreditsBg />
   return (
     <main className="legal">
       <h1>Credits and licences</h1>
@@ -93,7 +99,7 @@ export function Credits() {
 export function PublicPage({ page: Page }: { page: () => React.JSX.Element }) {
   return (
     <>
-      <header className="top"><a href="/"><Logo /></a></header>
+      <header className="top"><a href="/"><Logo /></a><LanguageSwitch /></header>
       <Page />
     </>
   )

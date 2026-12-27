@@ -21,7 +21,7 @@ The browser talks to the database directly, except for practice and games (see b
 | Table | Holds |
 | --- | --- |
 | `auth.users` | Email and password. Managed by Supabase, never readable by other people |
-| `profiles` | One per account: the name, whether they teach, and their level. Created automatically at sign-up |
+| `profiles` | One per account: the name, whether they teach, the app’s language, and their level. Created automatically at sign-up |
 | `groups` | Name and join code |
 | `memberships` | Who is in which group, and their role there |
 | `synsets` | Dictionary meanings: explanation, examples, and whether it's too sensitive to teach |
@@ -95,7 +95,7 @@ For a new edition, change the address and checksum in `build.mts`. Meaning ids s
 
 A change to the practice function is deployed separately, also after the owner approves. When it needs a database change, that goes first.
 
-The dashboard is for looking, not for changing the structure. The exception is emails: their text is pasted in under Authentication, Emails. Keep a copy in `supabase/templates/`. **Leave the person's name out of them**: anyone can sign up with someone else's address and put a message in the name.
+The dashboard is for looking, not for changing the structure. The exception is emails: their text is pasted in under Authentication, Emails. Keep a copy in `supabase/templates/`. They’re in Bulgarian with a short English version below, because the templates don’t know which language someone reads. **Leave the person's name out of them**: anyone can sign up with someone else's address and put a message in the name.
 
 ## Frontend conventions
 
@@ -103,6 +103,7 @@ The dashboard is for looking, not for changing the structure. The exception is e
 - All reads and changes of data go through hooks in `src/lib/queries.ts`, using TanStack Query. Components call `supabase` directly only for signing in and out.
 - Rounds go through `src/lib/practice.ts`, which saves answers in the background and tries again when the connection drops.
 - No axios: supabase-js already sends the requests and attaches the sign-in token.
+- **Every text goes through `t()`** from `src/lib/i18n.ts`, or `tx()` when there's a link or bold words in it: `t('Hello, {name}', { name })`. The English is in the code and its Bulgarian in `src/lib/bg.ts`; without one the build fails. Call them while drawing, never when a file loads. The privacy notice, credits and guide are whole pages in each language: `Legal.tsx` and `LegalBg.tsx`, `Guide.tsx` and `GuideBg.tsx`.
 - One stylesheet, `src/index.css`, with the colours as variables for light and dark.
 - Icons are our own, in `src/Icon.tsx`. A screen that's loading shows `Loader`, part of one `Dots`, and a failed load `Failed`, all from `src/Status.tsx`.
 - Errors are shown as plain sentences that say what to do next.
@@ -137,15 +138,17 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Own words have their own practice, next to the group's (was one queue) | A pasted table can hold 600 words: mixed together, own words would wait for months or slow down the homework |
 | 2026-12-26 | Own words come from the dictionary only, for now | Typed ones belong to a group today, so personal ones need more tables and access rules |
 | 2026-12-26 | Rewards are worked out from saved answers, not stored (was D7) | No new tables, and past practice counts |
-| 2026-12-26 | The app is called Staywords, at `staywords.app` (was half of D6) | It says what the app is for, and a quick search found no other app using it. Trademarks haven't been checked. The domain is registered at Porkbun |
+| 2026-12-26 | The app is called Staywords, at `staywords.app` (was half of D6) | It says what the app is for. The domain is registered at Porkbun. On 2026-12-27 we found an Instagram account announcing another English-learning app called Staywords, in Turkish; `staywords.com` is taken too. The owner knows, and keeps the name for now. Look at it again if that app comes out, before paying for promotion or print, and before an app store release |
 | 2026-12-26 | Resend sends the emails, from `hello@staywords.app` (was the rest of D6) | It replaces the Gmail stopgap. Supabase reaches it through custom SMTP, so no code changed. Emails to `hello@` are forwarded by Porkbun to the owner's Gmail. The Site URL in Supabase is `https://www.staywords.app`, because Vercel sends the plain address there |
+| 2026-12-27 | The app is in Bulgarian or English, chosen in the profile, and starts in Bulgarian | The owner's choice: the first users are Bulgarian, many of them older, some at A2. A column on `profiles`, so the choice follows people to other devices |
+| 2026-12-27 | Translations are our own two small files, without a library | Two languages need little more than a list of texts, and TypeScript finds a missing one. A third language would mean one more file |
 
 ## Decisions open
 
 The owner decides these. Each is due before the roadmap step it names.
 
 **D4. Translations of dictionary words** *(when a teacher needs them)*
-Teachers can already bring their own translations. Dictionary words are still explained in English, which is too hard at A1. The first teacher's material is in Bulgarian; the experiment used the BulTreeBank WordNet (CC BY 3.0) for it, which numbers its meanings differently from our dictionary.
+Teachers can already bring their own translations. Dictionary words are still explained in English, also when the app is in Bulgarian, which is too hard at A1 and hard at A2. The first teacher's material is in Bulgarian; the experiment used the BulTreeBank WordNet (CC BY 3.0) for it, which numbers its meanings differently from our dictionary.
 
 **D8. What closing a group does** *(before step 8)*
 For a teacher who starts a new group for the next level. **Recommended: close it, but keep everything.** Nobody can join, its unstarted words stop, words already started keep coming back, everyone can still look at it, and the teacher can reopen it. Needs a `closed_at` column on `groups` and changed access rules. Deleting is simpler, but also erases the group's own words and every answer given on them.

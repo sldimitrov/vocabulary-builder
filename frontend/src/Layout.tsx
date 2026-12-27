@@ -1,6 +1,7 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
+import { t } from './lib/i18n.ts'
 
 const PAGES = [
   { to: '/', icon: 'home', name: 'Home' },
@@ -19,9 +20,9 @@ export function Layout() {
       <header className="top">
         <Link to="/"><Logo /></Link>
         {/* On a phone this is the bar at the bottom of the screen. */}
-        <nav aria-label="Main">
+        <nav aria-label={t('Main')}>
           {PAGES.map((page) => (
-            <Link key={page.to} to={page.to}><Icon name={page.icon} size={22} />{page.name}</Link>
+            <Link key={page.to} to={page.to}><Icon name={page.icon} size={22} />{t(page.name)}</Link>
           ))}
         </nav>
       </header>

@@ -1,9 +1,12 @@
 // Anyone can read this, also before signing up, so use plain links here. Printed, it has to fit on one A4 page.
 import logo from '../../brand/staywords-logo.svg'
+import { GuideBg } from './GuideBg.tsx'
 import { Icon } from './Icon.tsx'
+import { currentLanguage } from './lib/i18n.ts'
 
-/** Uses the words on the teacher's own screens: when a button changes its name, change it here. */
+/** Uses the words on the teacher's own screens: when a button changes its name, change it here. The Bulgarian is in GuideBg.tsx. */
 export function Guide() {
+  if (currentLanguage() === 'bg') return <GuideBg />
   return (
     <main className="legal guide">
       {/* The logo at the top follows the screen's colours, and paper is always white. */}

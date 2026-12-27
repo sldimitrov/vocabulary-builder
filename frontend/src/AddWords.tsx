@@ -1,4 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
+import { t, tx } from './lib/i18n.ts'
 import { useAddItem, useCustomWords, useWord, useWordSearch, type WordHit, type WordList } from './lib/queries.ts'
 import { levelName, posName, readOwnWord } from './lib/words.ts'
 import { OwnWordFields } from './OwnWord.tsx'
@@ -22,7 +23,7 @@ export function AddWords({ list }: { list: WordList }) {
   }, [text])
 
   const added = (term: string) => {
-    setNote(`Added “${term}”.`)
+    setNote(t('Added “{term}”.', { term }))
     setText('')
     setQuery('')
     setChosen(null)
@@ -42,17 +43,17 @@ export function AddWords({ list }: { list: WordList }) {
   const ownMatches = query
     ? (own.data ?? []).filter((w) => w.term.toLowerCase().includes(query.toLowerCase()) && !list.items.some((i) => i.customWordId === w.id))
     : []
-  const failed = add.isError && <p className="error" role="alert">We couldn’t add the word. Try again.</p>
+  const failed = add.isError && <p className="error" role="alert">{t('We couldn’t add the word. Try again.')}</p>
 
   if (writing) {
     return (
       <form className="panel" onSubmit={submitOwn}>
-        <h2>Your own word or phrase</h2>
+        <h2>{t('Your own word or phrase')}</h2>
         <OwnWordFields term={text.trim()} />
         {failed}
         <div className="buttons">
-          <button type="submit" className="primary" disabled={add.isPending}><Icon name="plus" />Add to the list</button>
-          <button type="button" onClick={() => setWriting(false)}>Back to search</button>
+          <button type="submit" className="primary" disabled={add.isPending}><Icon name="plus" />{t('Add to the list')}</button>
+          <button type="button" onClick={() => setWriting(false)}>{t('Back to search')}</button>
         </div>
       </form>
     )
@@ -60,9 +61,9 @@ export function AddWords({ list }: { list: WordList }) {
 
   return (
     <section className="panel" aria-labelledby="add-title">
-      <h2 id="add-title"><Icon name="plus" />Add words</h2>
+      <h2 id="add-title"><Icon name="plus" />{t('Add words')}</h2>
       <label>
-        Find a word or phrase
+        {t('Find a word or phrase')}
         <input type="search" value={text} onChange={(e) => type(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
       </label>
       <p role="status" hidden={!note}>{note}</p>
@@ -73,27 +74,27 @@ export function AddWords({ list }: { list: WordList }) {
           onPick={(synsetId) => add.mutate({ wordId: chosen.id, synsetId }, { onSuccess: () => added(chosen.lemma) })} />
       ) : query && (
         <>
-          {found.isPending && <Dots label="Searching" />}
+          {found.isPending && <Dots label={t('Searching')} />}
           {found.isError && (
-            <Failed retry={() => found.refetch()}>We couldn’t search the dictionary.</Failed>
+            <Failed retry={() => found.refetch()}>{t('We couldn’t search the dictionary.')}</Failed>
           )}
           {ownMatches.length > 0 && (
-            <ul className="entries" aria-label="Your own words">
+            <ul className="entries" aria-label={t('Your own words')}>
               {ownMatches.map((word) => (
                 <li key={word.id}>
                   <button type="button" disabled={add.isPending} onClick={() => add.mutate({ customWordId: word.id }, { onSuccess: () => added(word.term) })}>
                     <span className="lemma">{word.term}</span>
-                    <span className="pos">your own</span>
-                    <span className="level">Add</span>
+                    <span className="pos">{t('your own')}</span>
+                    <span className="level">{t('Add')}</span>
                     <span className="gloss">{word.explanation}</span>
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          {found.data?.length === 0 && ownMatches.length === 0 && <p role="status">Nothing starts with “{query}”.</p>}
+          {found.data?.length === 0 && ownMatches.length === 0 && <p role="status">{t('Nothing starts with “{query}”.', { query })}</p>}
           {found.data && found.data.length > 0 && (
-            <ul className="entries" aria-label="Dictionary">
+            <ul className="entries" aria-label={t('Dictionary')}>
               {found.data.slice(0, 8).map((word) => (
                 <li key={word.id}>
                   <button type="button" onClick={() => setChosen(word)}>
@@ -108,7 +109,7 @@ export function AddWords({ list }: { list: WordList }) {
           )}
         </>
       )}
-      <p><button type="button" onClick={() => setWriting(true)}><Icon name="pencil" />Write your own word or phrase</button></p>
+      <p><button type="button" onClick={() => setWriting(true)}><Icon name="pencil" />{t('Write your own word or phrase')}</button></p>
     </section>
   )
 }
@@ -118,12 +119,12 @@ function Meanings({ word, list, busy, onBack, onPick }: { word: WordHit; list: W
   return (
     <div className="stack">
       <p>
-        Which meaning of <strong className="lemma">{word.lemma}</strong> <span className="pos">{posName(word.pos)}</span>?{' '}
-        <button type="button" className="link" onClick={onBack}>Back to results</button>
+        {tx('Which meaning of {word}?', { word: <><strong className="lemma">{word.lemma}</strong> <span className="pos">{posName(word.pos)}</span></> })}{' '}
+        <button type="button" className="link" onClick={onBack}>{t('Back to results')}</button>
       </p>
       {details.isPending && <Dots />}
       {details.isError && (
-        <Failed retry={() => details.refetch()}>We couldn’t load the meanings.</Failed>
+        <Failed retry={() => details.refetch()}>{t('We couldn’t load the meanings.')}</Failed>
       )}
       {details.data && (
         <ol className="senses">
@@ -133,7 +134,7 @@ function Meanings({ word, list, busy, onBack, onPick }: { word: WordHit; list: W
               <li key={sense.id}>
                 <p>{sense.gloss}</p>
                 {sense.examples.slice(0, 1).map((example) => <p key={example} className="example">“{example}”</p>)}
-                <div><button type="button" disabled={busy || there} aria-label={`Add: ${sense.gloss}`} onClick={() => onPick(sense.id)}><Icon name={there ? 'check' : 'plus'} />{there ? 'On the list' : 'Add'}</button></div>
+                <div><button type="button" disabled={busy || there} aria-label={t('Add: {meaning}', { meaning: sense.gloss })} onClick={() => onPick(sense.id)}><Icon name={there ? 'check' : 'plus'} />{there ? t('On the list') : t('Add')}</button></div>
               </li>
             )
           })}

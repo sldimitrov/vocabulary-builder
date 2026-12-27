@@ -8,7 +8,7 @@ How it's built is in [PLAN.md](PLAN.md). The order of work is in [ROADMAP.md](RO
 A free tool that gets students to **practise between lessons**, using their own teacher's words.
 
 - **First users:** one private tutor and 10–20 students aged 16 or over, from A2 to C1, who lack vocabulary.
-- **Language:** English only for now.
+- **Languages:** people learn English. The app itself is in Bulgarian, or in English for those who choose it.
 - **Devices:** students on phones, teachers on laptops. Both in the browser.
 - **The core loop:** the teacher adds words → students practise → the teacher sees what to teach next.
 - People can also learn alone, without a teacher.
@@ -79,15 +79,22 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 - **Every answer is recorded:** person, word, question type, right or wrong, and when. Statistics and regular mistakes depend on it.
 - **Typed answers** are filled in letter by letter: the first letter is given, with a box for each of the others.
 - **Right and wrong answers have a short sound**, in practice and every game. The button at the top right turns sounds off, and the device remembers it.
+- **After Sprint and Match**, the missed words can be opened one by one. The results stay underneath, and Back, on the screen or the phone, returns to them.
 - **My words** shows a person every word they've practised or picked, split into learning, known and new, and marks those from a group. Words answered only in games aren't there. A group's own words leave it when the person leaves the group.
+
+## Language of the app
+
+Bulgarian, unless someone picks English: with the button on the pages before signing in, or later in their profile. The profile's choice wins on every device. Teachers and students can use different ones. It changes the app's own texts only: dictionary explanations are in English, and a teacher's own words stay as they were written.
+
+The Bulgarian says "вие", in short sentences and everyday words, and avoids past forms that need to know someone's gender.
 
 ## Profile
 
-Name and level (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the guide for teachers, the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
+Name, language and level (which can be changed), email, groups, and how many words are known and being learned. Signing out is here too. It links to the guide for teachers, the privacy notice and the credits, which also open without an account. People can't delete their account themselves yet, so a note sends them to the contact details in the privacy notice; replace it when they can.
 
-**The privacy notice** (`frontend/src/Legal.tsx`) says what's stored, who sees it and which companies help. Update it in the same change as anything that alters one of those.
+**The privacy notice** (`frontend/src/Legal.tsx`, in Bulgarian `LegalBg.tsx`) says what's stored, who sees it and which companies help. Update it in the same change as anything that alters one of those.
 
-**The guide for teachers** (`frontend/src/Guide.tsx`) is one page, also when printed. It names buttons on the teacher's screens, so change them together.
+**The guide for teachers** (`frontend/src/Guide.tsx`, in Bulgarian `GuideBg.tsx`) is one page, also when printed. It names buttons on the teacher's screens, so change them together.
 
 ## Learning and game rules
 
@@ -109,7 +116,7 @@ Games pick words around the person's level. Without one, they use the average le
 
 ## Name, look and tone
 
-**Staywords**, at [staywords.app](https://staywords.app). The promise: the words from your lesson stay with you. Written as one word with a capital S. In the logo "Stay" is marked in yellow; the icon is a serif "s" on a marker stroke, on blue.
+**Staywords**, at [staywords.app](https://staywords.app). The promise: the words from your lesson stay with you. In Bulgarian: „Думите от уроците ви остават с вас.“ Written as one word with a capital S. In the logo "Stay" is marked in yellow; the icon is a serif "s" on a marker stroke, on blue.
 
 Same as the experiment: a printed dictionary worked over with stationery. The yellow marker highlights words, blue is for actions, red is for mistakes. Plain, friendly sentences.
 Vocabulary is set in the serif font and everything the app says in the sans. Buttons and places in the app carry an icon next to the word, so people who read little English can find their way.

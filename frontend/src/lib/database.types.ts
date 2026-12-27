@@ -395,6 +395,7 @@ export type Database = {
           created_at: string
           id: string
           is_teacher: boolean
+          language: string
           level: number | null
           name: string
         }
@@ -403,6 +404,7 @@ export type Database = {
           created_at?: string
           id: string
           is_teacher?: boolean
+          language?: string
           level?: number | null
           name: string
         }
@@ -410,6 +412,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_teacher?: boolean
+          language?: string
           level?: number | null
           name?: string
         }

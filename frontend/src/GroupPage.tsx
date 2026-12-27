@@ -3,6 +3,7 @@ import type { SubmitEvent } from 'react'
 import { RegularMistakes, StudentsProgress } from './GroupProgress.tsx'
 import { LeaveGroup, RenameGroup } from './GroupSettings.tsx'
 import { JoinCode } from './JoinCode.tsx'
+import { t, tx } from './lib/i18n.ts'
 import { useCreateList, useGroups } from './lib/queries.ts'
 import { ListFields } from './ListFields.tsx'
 import { Lists } from './Lists.tsx'
@@ -18,15 +19,15 @@ export function GroupPage({ id, userId, openList, onLeft }: { id: string; userId
   if (groups.isError) {
     return (
       <main>
-        <Failed retry={() => groups.refetch()}>We couldn’t load this group.</Failed>
+        <Failed retry={() => groups.refetch()}>{t('We couldn’t load this group.')}</Failed>
       </main>
     )
   }
   if (!group) {
     return (
       <main>
-        <h1>You’re not in this group</h1>
-        <p>Ask your teacher for the code, then join from <Link to="/">Home</Link>.</p>
+        <h1>{t('You’re not in this group')}</h1>
+        <p>{tx('Ask your teacher for the code, then join from {home}.', { home: <Link to="/">{t('Home')}</Link> })}</p>
       </main>
     )
   }
@@ -35,16 +36,16 @@ export function GroupPage({ id, userId, openList, onLeft }: { id: string; userId
     <main className="stack">
       <div>
         <h1>{group.name}</h1>
-        {!group.teaching && <p>Your teacher: {group.teachers.join(', ')}</p>}
+        {!group.teaching && <p>{t('Your teacher: {names}', { names: group.teachers.join(', ') })}</p>}
       </div>
       {group.teaching && group.students.length > 0 && (
         <section className="panel" aria-labelledby="students-title">
-          <h2 id="students-title"><Icon name="people" />Practice this week</h2>
+          <h2 id="students-title"><Icon name="people" />{t('Practice this week')}</h2>
           <StudentsProgress group={group} />
         </section>
       )}
       <section className="stack" aria-labelledby="lists-title">
-        <h2 id="lists-title">Word lists</h2>
+        <h2 id="lists-title">{t('Word lists')}</h2>
         <Lists group={group} />
       </section>
       {group.teaching && group.students.length > 0 && <RegularMistakes group={group} />}
@@ -53,9 +54,9 @@ export function GroupPage({ id, userId, openList, onLeft }: { id: string; userId
         <div className="forms">
           <NewList groupId={group.id} openList={openList} />
           <section className="panel" aria-labelledby="invite-title">
-            <h2 id="invite-title"><Icon name="people" />Invite students</h2>
+            <h2 id="invite-title"><Icon name="people" />{t('Invite students')}</h2>
             <JoinCode code={group.joinCode} />
-            <p>{group.students.length === 0 && 'No students yet. '}Send them this code, and they’ll appear here once they join.</p>
+            <p>{group.students.length === 0 && `${t('No students yet.')} `}{t('Send them this code, and they’ll appear here once they join.')}</p>
           </section>
         </div>
       )}
@@ -75,11 +76,11 @@ function NewList({ groupId, openList }: { groupId: string; openList: (id: string
 
   return (
     <form className="panel" onSubmit={submit}>
-      <h2><Icon name="list" />New list</h2>
+      <h2><Icon name="list" />{t('New list')}</h2>
       <ListFields />
-      {create.isError && <p className="error" role="alert">We couldn’t create the list. Try again.</p>}
-      <button type="submit" className="primary" disabled={create.isPending}><Icon name="plus" />Create and add words</button>
-      <Link to="/groups/$groupId/import" params={{ groupId }} className="button"><Icon name="list" />Paste a word table</Link>
+      {create.isError && <p className="error" role="alert">{t('We couldn’t create the list. Try again.')}</p>}
+      <button type="submit" className="primary" disabled={create.isPending}><Icon name="plus" />{t('Create and add words')}</button>
+      <Link to="/groups/$groupId/import" params={{ groupId }} className="button"><Icon name="list" />{t('Paste a word table')}</Link>
     </form>
   )
 }

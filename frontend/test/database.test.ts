@@ -59,6 +59,19 @@ test('only teachers create groups; anyone can switch, but only for themselves', 
   assert.deepEqual(await run(sasha, 'select role from memberships'), [{ role: 'teacher' }])
 })
 
+test('the app is in Bulgarian until someone picks English, and only for themselves', async () => {
+  const language = async (who: string) => (await run<{ language: string }>(who, 'select language from profiles where id = auth.uid()'))[0]!.language
+  assert.equal(await language(people.sam), 'bg')
+  await as('sam', "update profiles set language = 'en' where id = auth.uid()")
+  await as('sam', "update profiles set language = 'en' where id = $1", [people.sue])
+  assert.deepEqual([await language(people.sam), await language(people.sue)], ['en', 'bg'])
+  await assert.rejects(as('sam', "update profiles set language = 'de' where id = auth.uid()"), /check constraint/)
+
+  const [ed, xi] = ['00000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000012']
+  await db.query('insert into auth.users values ($1, $2), ($3, $4)', [ed, { name: 'Ed', language: 'en' }, xi, { name: 'Xi', language: 'xx' }])
+  assert.deepEqual([await language(ed), await language(xi)], ['en', 'bg'])
+})
+
 test('people who already taught a group before this choice existed become teachers', async () => {
   const sql = readFileSync(join(supabaseFolder, 'migrations', readdirSync(join(supabaseFolder, 'migrations')).find((f) => f.endsWith('_teachers.sql'))!), 'utf8')
   const backfill = /^update public\.profiles[^;]+;/m.exec(sql)![0]

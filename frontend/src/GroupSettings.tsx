@@ -1,6 +1,7 @@
 // Changing a group, and getting out of one.
 import { useState, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 import { useRemoveStudent, useRenameGroup, type Group } from './lib/queries.ts'
 
 export function RenameGroup({ group }: { group: Group }) {
@@ -13,17 +14,17 @@ export function RenameGroup({ group }: { group: Group }) {
   }
   return (
     <details>
-      <summary>Rename this group</summary>
+      <summary>{t('Rename this group')}</summary>
       <form className="panel" onSubmit={submit}>
         <label>
-          Group name
-          <input value={text} onChange={(e) => { setText(e.target.value); rename.reset() }} required maxLength={80} pattern=".*\S.*" title="Enter a name" autoComplete="off" />
-          <small>Your students see this.</small>
+          {t('Group name')}
+          <input value={text} onChange={(e) => { setText(e.target.value); rename.reset() }} required maxLength={80} pattern=".*\S.*" title={t('Enter a name')} autoComplete="off" />
+          <small>{t('Your students see this.')}</small>
         </label>
-        {rename.isError && <p className="error" role="alert">We couldn’t save the name. Try again.</p>}
+        {rename.isError && <p className="error" role="alert">{t('We couldn’t save the name. Try again.')}</p>}
         <div className="buttons">
-          <button type="submit" className="primary" disabled={rename.isPending || text.trim() === group.name}><Icon name="check" />Save name</button>
-          <span role="status">{rename.isSuccess && 'Saved'}</span>
+          <button type="submit" className="primary" disabled={rename.isPending || text.trim() === group.name}><Icon name="check" />{t('Save name')}</button>
+          <span role="status">{rename.isSuccess && t('Saved')}</span>
         </div>
       </form>
     </details>
@@ -33,9 +34,9 @@ export function RenameGroup({ group }: { group: Group }) {
 /** For the teacher, on a student's page. */
 export function RemoveStudent({ group, student, onDone }: { group: Group; student: { id: string; name: string }; onDone: () => void }) {
   return (
-    <EndMembership groupId={group.id} userId={student.id} onDone={onDone} open="Remove from this group" yes="Yes, remove" no="Keep"
-      failed="We couldn’t remove this student. Try again.">
-      Remove {student.name} from {group.name}? They stop getting its words, and you stop seeing their progress. They keep their account, and if they join again with the group’s code, their progress comes back.
+    <EndMembership groupId={group.id} userId={student.id} onDone={onDone} open={t('Remove from this group')} yes={t('Yes, remove')} no={t('Keep')}
+      failed={t('We couldn’t remove this student. Try again.')}>
+      {t('Remove {student} from {group}? They stop getting its words, and you stop seeing their progress. They keep their account, and if they join again with the group’s code, their progress comes back.', { student: student.name, group: group.name })}
     </EndMembership>
   )
 }
@@ -43,9 +44,9 @@ export function RemoveStudent({ group, student, onDone }: { group: Group; studen
 /** For a student, on the group's page. */
 export function LeaveGroup({ group, userId, onDone }: { group: Group; userId: string; onDone: () => void }) {
   return (
-    <EndMembership groupId={group.id} userId={userId} onDone={onDone} open="Leave this group" yes="Yes, leave" no="Stay"
-      failed="We couldn’t take you out of the group. Try again.">
-      Leave {group.name}? You stop getting its words, and your teacher stops seeing your progress. To come back, you need the group’s code.
+    <EndMembership groupId={group.id} userId={userId} onDone={onDone} open={t('Leave this group')} yes={t('Yes, leave')} no={t('Stay')}
+      failed={t('We couldn’t take you out of the group. Try again.')}>
+      {t('Leave {group}? You stop getting its words, and your teacher stops seeing your progress. To come back, you need the group’s code.', { group: group.name })}
     </EndMembership>
   )
 }

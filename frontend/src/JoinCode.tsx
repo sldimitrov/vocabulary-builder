@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 
 export function JoinCode({ code }: { code: string }) {
   const [note, setNote] = useState('')
@@ -16,9 +17,9 @@ export function JoinCode({ code }: { code: string }) {
 
   return (
     <div className="code">
-      <span>Join code</span>
+      <span>{t('Join code')}</span>
       <strong>{readable}</strong>
-      <button type="button" onClick={copy}><Icon name="copy" />Copy</button>
+      <button type="button" onClick={copy}><Icon name="copy" />{t('Copy')}</button>
       <span role="status">{note}</span>
     </div>
   )

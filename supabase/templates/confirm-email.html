@@ -7,23 +7,24 @@
     </tr>
     <tr>
       <td bgcolor="#ffffff" style="background-color:#ffffff;border:1px solid #d8deea;border-radius:18px;padding:32px 28px;">
-        <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#171b26;">One more step</h1>
-        <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#171b26;">Press the button to confirm your email address. Then your account is ready.</p>
+        <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;color:#171b26;">Още една стъпка</h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#171b26;">Натиснете бутона, за да потвърдите имейл адреса си. След това акаунтът ви е готов.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td bgcolor="#1f45c4" style="background-color:#1f45c4;border-radius:12px;">
-              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Confirm my email</a>
+              <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Потвърдете имейла си</a>
             </td>
           </tr>
         </table>
-        <p style="margin:24px 0 0;font-size:14px;line-height:1.5;color:#4d5668;">Button not working? Copy this link into your browser:<br>
+        <p style="margin:24px 0 0;font-size:14px;line-height:1.5;color:#4d5668;">Бутонът не работи? Копирайте тази връзка в браузъра си:<br>
           <a href="{{ .ConfirmationURL }}" style="color:#1f45c4;word-break:break-all;">{{ .ConfirmationURL }}</a>
         </p>
+        <div lang="en" style="margin:24px 0 0;padding:20px 0 0;border-top:1px solid #d8deea;font-size:14px;line-height:1.5;color:#4d5668;">In English: confirm your email address, and your account is ready. <a href="{{ .ConfirmationURL }}" style="color:#1f45c4;">Confirm my email</a></div>
       </td>
     </tr>
     <tr>
       <td style="padding:20px 4px 0;font-size:13px;line-height:1.5;color:#4d5668;">
-        You got this email because someone signed up to Staywords with this address. If it wasn’t you, you can ignore it.
+        Получавате този имейл, защото някой се регистрира в Staywords с този адрес. Ако не сте вие, не е нужно да правите нищо.<br><span lang="en">Someone signed up to Staywords with this address. If it wasn’t you, you can ignore this email.</span>
       </td>
     </tr>
   </table>

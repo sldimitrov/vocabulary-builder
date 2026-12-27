@@ -1,4 +1,5 @@
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 
 const ROLES = [
   { teacher: false, icon: 'people', title: 'I’m a student', about: 'Practise words, with or without a teacher' },
@@ -14,7 +15,7 @@ export function RoleChoice({ legend, isTeacher, onChange }: { legend: string; is
         <label key={role.title}>
           <input type="radio" name="role" checked={isTeacher === role.teacher} onChange={() => onChange(role.teacher)} />
           <Icon name={role.icon} size={24} />
-          <span>{role.title}<small>{role.about}</small></span>
+          <span>{t(role.title)}<small>{t(role.about)}</small></span>
         </label>
       ))}
     </fieldset>
@@ -28,7 +29,7 @@ export function RoleStep({ onPick }: { onPick: (isTeacher: boolean) => void }) {
       {ROLES.map((role) => (
         <button key={role.title} type="button" onClick={() => onPick(role.teacher)}>
           <Icon name={role.icon} size={24} />
-          <span>{role.title}<small>{role.about}</small></span>
+          <span>{t(role.title)}<small>{t(role.about)}</small></span>
           <Icon name="next" />
         </button>
       ))}

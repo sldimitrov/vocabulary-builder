@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { byUrgency, readableDay, today } from '../src/lib/dates.ts'
+import { setLanguage } from '../src/lib/i18n.ts'
+
+setLanguage('en')
 
 test('days are read and written in the local timezone', () => {
   assert.equal(today(new Date(2027, 0, 5, 23, 59)), '2027-01-05')

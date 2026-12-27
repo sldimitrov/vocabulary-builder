@@ -24,6 +24,13 @@
 <script>
   const [signature, picture] = [document.querySelector('table'), document.querySelector('img')]
   const status = document.querySelector('[role=status]')
+  // Browsers add the page's background to what they copy, which is dark with a dark theme. So hand over the signature's own code.
+  const [html, text] = [signature.outerHTML, signature.innerText]
+  document.addEventListener('copy', (event) => {
+    event.preventDefault()
+    event.clipboardData.setData('text/html', html)
+    event.clipboardData.setData('text/plain', text)
+  })
   const missing = () => { status.textContent = 'The picture isn’t online yet. Deploy the site first, then reload this page.' }
   if (picture.complete && !picture.naturalWidth) missing()
   picture.addEventListener('error', missing)
