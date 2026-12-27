@@ -1,5 +1,6 @@
 // What visitors see first. It's shown outside the router, so use plain links here.
 import { useState } from 'react'
+import creator from './creator.jpg'
 import { Icon } from './Icon.tsx'
 import { LanguageSwitch } from './LanguageSwitch.tsx'
 import { Logo } from './Logo.tsx'
@@ -68,10 +69,14 @@ export function Welcome() {
         </div>
 
         <section className="section story" aria-labelledby="story-title">
-          <h2 id="story-title">{t('Who’s behind Staywords')}</h2>
-          <p>{t('My name is Slavi Dimitrov, and I love learning languages. Every new word opens up new possibilities.')}</p>
-          <p>{t('But learning words used to mean carrying a dictionary and a notebook, and writing each word twenty times. I dreamed of something better for more than four years, and over the winter holidays of 2026 I finally built it.')}</p>
-          <p>{t('I want Staywords to make learning words enjoyable again. If you have an idea or a question, write to me:')} <a href="mailto:hello@staywords.app">hello@staywords.app</a></p>
+          {/* No description: the text next to it says who this is. */}
+          <img src={creator} alt="" width={480} height={480} loading="lazy" />
+          <div className="section">
+            <h2 id="story-title">{t('Who’s behind Staywords')}</h2>
+            <p>{t('My name is Slavi Dimitrov, and I love learning languages. Every new word opens up new possibilities.')}</p>
+            <p>{t('But learning words used to mean carrying a dictionary and a notebook, and writing each word twenty times. I dreamed of something better for more than four years, and over the winter holidays of 2026 I finally built it.')}</p>
+            <p>{t('I want Staywords to make learning words enjoyable again. If you have an idea or a question, write to me:')} <a href="mailto:hello@staywords.app">hello@staywords.app</a></p>
+          </div>
         </section>
 
         <footer className="foot">

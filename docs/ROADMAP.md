@@ -24,11 +24,11 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 ## Before real students join
 
 - [x] Emails reach students, and new accounts confirm theirs
-- [ ] The links in those emails open the app. In Supabase, the Site URL is still the Vercel address, which asks for a Vercel account. Set it to `https://www.staywords.app`, under Authentication, URL Configuration
+- [x] The links in those emails open the app
 - [x] Emails come from `hello@staywords.app`
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [x] The app is published on Vercel at `staywords.app`
-- [ ] The app in Bulgarian. Built; the language column (`20261227090000_language.sql`) has to go live before the new screens do. The two email templates have to be pasted into Supabase again
+- [ ] The app in Bulgarian. Live. The two email templates still have to be pasted into Supabase again
 - [x] Rename a group, remove a student, leave a group
 - [ ] Close a group, and give it a new join code
 - [ ] People can delete their account and their data, in place of the note on the profile
