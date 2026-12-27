@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { byUrgency, today } from './dates.ts'
+import type { Answers, Feedback, Form } from './feedback.ts'
 import type { Language } from './i18n.ts'
 import type { Topic } from './paste.ts'
 import { wordKey, type GroupProgress } from './progress.ts'
@@ -81,6 +82,27 @@ export function useSetLanguage(userId: string) {
     onSuccess: (_, language) => {
       client.setQueryData(['profile', userId], (profile: object | undefined) => profile && { ...profile, language })
     },
+  })
+}
+
+/** What they told us about the app. Null until they do. */
+export function useFeedback(userId: string, form: Form, enabled: boolean) {
+  return useQuery({
+    queryKey: ['feedback', userId, form],
+    enabled,
+    queryFn: async (): Promise<Feedback | null> => {
+      const { data } = await supabase.from('feedback').select('ease, answers, may_contact').eq('user_id', userId).eq('form', form).maybeSingle().throwOnError()
+      return data && { ease: data.ease, answers: data.answers as Answers, mayContact: data.may_contact }
+    },
+  })
+}
+
+export function useSendFeedback(userId: string, form: Form) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ ease, answers, mayContact }: Feedback) =>
+      supabase.from('feedback').upsert({ user_id: userId, form, ease, answers, may_contact: mayContact, sent_at: new Date().toISOString() }).throwOnError(),
+    onSuccess: (_, sent) => client.setQueryData(['feedback', userId, form], sent),
   })
 }
 
