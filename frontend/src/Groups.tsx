@@ -1,9 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { useState, type SubmitEvent } from 'react'
+import { useId, useState, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
 import { JoinCode } from './JoinCode.tsx'
 import { t, tx } from './lib/i18n.ts'
-import { useCreateGroup, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
+import { today } from './lib/dates.ts'
+import { daysThisWeek, regularMistakes } from './lib/progress.ts'
+import { useCreateGroup, useGroupProgress, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
 import { Lists } from './Lists.tsx'
 import { Failed } from './Status.tsx'
 import { TeacherSees } from './TeacherSees.tsx'
@@ -42,7 +44,17 @@ export function Groups({ userId, isTeacher }: { userId: string; isTeacher: boole
   )
 }
 
+/** What people opened or closed, so it's still like that when they come back to Home. */
+const folds = new Map<string, boolean>()
+
+/** Closed at first, so all groups can be seen at a glance. */
 function GroupCard({ group }: { group: Group }) {
+  const [open, setOpen] = useState(folds.get(group.id) ?? false)
+  const listsId = useId()
+  const toggle = () => {
+    folds.set(group.id, !open)
+    setOpen(!open)
+  }
   return (
     <li className="panel">
       <div className="group-head">
@@ -56,7 +68,13 @@ function GroupCard({ group }: { group: Group }) {
           </p>
         </div>
       </div>
-      <Lists group={group} />
+      {group.teaching && group.students.length > 0 && <Overview group={group} />}
+      <div id={listsId} hidden={!open}>{open && <Lists group={group} />}</div>
+      <div>
+        <button type="button" aria-expanded={open} aria-controls={listsId} onClick={toggle}>
+          <Icon name={open ? 'up' : 'down'} />{open ? t('Hide the lists') : t('Show the lists')}<span className="sr">: {group.name}</span>
+        </button>
+      </div>
       {group.teaching && group.students.length === 0 && (
         <>
           <p>{t('Send your students this code, and they’ll appear here once they join.')}</p>
@@ -64,6 +82,20 @@ function GroupCard({ group }: { group: Group }) {
         </>
       )}
     </li>
+  )
+}
+
+/** For the teacher, also while the card is closed. The group's own page has the details. */
+function Overview({ group }: { group: Group }) {
+  const { data } = useGroupProgress(group.id)
+  if (!data) return null // the group's page says what's wrong
+  const practised = data.students.filter((student) => daysThisWeek(student, today()) > 0).length
+  const mistakes = regularMistakes(data).length
+  return (
+    <ul className="overview">
+      <li><Icon name="calendar" />{t('Practised in the last 7 days: {n} of {total}', { n: practised, total: data.students.length })}</li>
+      <li><Icon name={mistakes ? 'repeat' : 'check'} />{mistakes ? t('Words to go over: {n}', { n: mistakes }) : t('No regular mistakes')}</li>
+    </ul>
   )
 }
 

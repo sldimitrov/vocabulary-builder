@@ -64,6 +64,7 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 
 ## What the teacher sees
 
+- **Home:** a card for each group: how many practised in the last 7 days and how many words need going over. Its lists fold open and closed, and start closed, for students too.
 - **Group page:** who practised on which of the last 7 days, those who did least first. Then regular mistakes: words that went wrong in the last 30 days for two students or more, or at least three times for one. A word leaves once they're ready.
 - **List page:** every word against every student. A word is not started, practising, keeps missing it (3 mistakes in 30 days), says they know it, ready, or known. Someone who tapped "I know it already" counts as known only after a right answer.
 - **Student page:** the same for one student, with the wrong words they chose or typed.
