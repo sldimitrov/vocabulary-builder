@@ -36,6 +36,23 @@ export const daysThisWeek = (student: StudentProgress, today: string) => lastWee
 export const byPractice = (today: string) => (a: StudentProgress, b: StudentProgress) =>
   daysThisWeek(a, today) - daysThisWeek(b, today) || (a.lastDay ?? '').localeCompare(b.lastDay ?? '')
 
+type ListWords = { dueOn: string | null; first: number; keys: string[] }
+
+/**
+ * The list the group is working on, and how many of its words a student has started on average. Null when everyone started everything.
+ * It takes the lists in the order practice does: the nearest date first, then the oldest. `first` is the id of a list's first word.
+ */
+export function currentList<L extends ListWords>(lists: L[], students: StudentProgress[], today: string): { list: L; started: number } | null {
+  const due = (list: L) => (list.dueOn !== null && list.dueOn >= today ? list.dueOn : '9999')
+  const ordered = [...lists].sort((a, b) => due(a).localeCompare(due(b)) || a.first - b.first)
+  for (const list of ordered) {
+    const started = students.reduce((n, s) => n + list.keys.filter((key) => stateOf(s, key) !== 'new').length, 0)
+    // Rounded down, so it never looks finished while someone still has words to start.
+    if (started < list.keys.length * students.length) return { list, started: Math.floor(started / students.length) }
+  }
+  return null
+}
+
 export type Trouble = { word: GroupWord; students: string[]; misses: number; mistakes: Cell['mistakes'] }
 
 /** Words that keep going wrong: for two students or more, or often for one. Words they've since got right don't count. */

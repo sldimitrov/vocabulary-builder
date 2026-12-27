@@ -3,14 +3,16 @@ import { useState } from 'react'
 import { keyOf, type Intro, type Round, type Words } from '../../supabase/functions/practice/rules.ts'
 import { t, tx } from './lib/i18n.ts'
 import { useFinish } from './lib/play.ts'
-import { useRound, useSaveRound } from './lib/practice.ts'
+import { useListsMoved, useRound, useSaveRound } from './lib/practice.ts'
 import { posName } from './lib/words.ts'
+import { ListsMoved } from './ListBar.tsx'
 import { Finished, Marked, Quiz, Screen, Waiting } from './Play.tsx'
 import { Icon } from './Icon.tsx'
 import { Speak } from './Speak.tsx'
 
-export function Practice({ words }: { words: Words }) {
-  const { round, turn, restart } = useRound('practice', words)
+/** `list` is for practising one of a teacher's lists. */
+export function Practice({ words, list }: { words: Words; list?: string }) {
+  const { round, turn, restart } = useRound('practice', words, list)
   const own = words === 'own'
   const title = own ? t('My words') : t('Practice')
   if (!round.data) return <Waiting title={title} failed={round.isError} retry={() => round.refetch()} />
@@ -35,6 +37,7 @@ export function Practice({ words }: { words: Words }) {
 function PracticeRound({ title, round, again }: { title: string; round: Round; again: () => void }) {
   const save = useSaveRound(round.id)
   const finish = useFinish(save.finish)
+  const moved = useListsMoved()
   const [at, setAt] = useState(0)
   const [known, setKnown] = useState<ReadonlySet<string>>(new Set())
   const [done, setDone] = useState(false)
@@ -53,11 +56,13 @@ function PracticeRound({ title, round, again }: { title: string; round: Round; a
           <>
             <h2>{t('You knew all of those')}</h2>
             <p>{t('We’ll check them again much later.')}</p>
+            <ListsMoved moved={moved} />
           </>
         ) : (
           <>
             <h2>{tx('{count} right first time', { count: <Marked>{t('{n} of {total}', { n: correct, total })}</Marked> })}</h2>
             <p>{correct === total ? t('Nothing missed.') : t('The ones you missed will come back sooner.')}</p>
+            <ListsMoved moved={moved} />
           </>
         )}
       </Finished>

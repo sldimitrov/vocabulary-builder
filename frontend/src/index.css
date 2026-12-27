@@ -165,6 +165,28 @@ main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem calc(4rem + var(-
 .group-head { display: flex; align-items: center; gap: 0.9rem; }
 .group-head a { color: inherit; }
 .group-head p { color: var(--soft); }
+.overview { display: grid; gap: 0.5rem; }
+.overview li { display: flex; align-items: center; gap: 0.6rem; }
+.overview .glyph { color: var(--pen); }
+.overview small { display: block; }
+.groups-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.groups-head .buttons { gap: 0.25rem; }
+.groups-head .quiet { padding-inline: 0.7rem; }
+.list-bar { display: grid; gap: 0.35rem; margin-top: 0.35rem; }
+.meter.two { display: flex; height: 0.6rem; }
+.meter.two span { flex: none; border-radius: 0; background: var(--right); }
+.meter.two span + span { background: color-mix(in srgb, var(--right) 45%, var(--rule)); }
+.finished > .glyph { color: var(--right); }
+.today .now { margin-top: 1.1rem; }
+.today .now small { color: inherit; }
+.today .meter { background: color-mix(in srgb, currentColor 25%, transparent); }
+.today .meter.two span { background: currentColor; }
+.today .meter.two span + span { background: color-mix(in srgb, currentColor 65%, transparent); }
+.practise-list { display: grid; justify-items: start; gap: 1rem; }
+.practise-list .list-bar { width: min(100%, 24rem); }
+.moved { display: grid; gap: 1rem; width: min(100%, 24rem); margin: 1.25rem auto 0; text-align: left; }
+.moved li { display: grid; gap: 0.25rem; }
+.moved strong { display: flex; align-items: center; gap: 0.5rem; }
 .rows { margin-bottom: -0.6rem; }
 .rows li { border-top: 1px solid var(--rule); }
 .rows a { display: flex; align-items: center; gap: 0.8rem; min-height: 3.5rem; padding: 0.6rem 0; color: inherit; font-weight: 600; text-decoration: none; }

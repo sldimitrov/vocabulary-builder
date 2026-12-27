@@ -651,11 +651,13 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      my_lists: { Args: { timezone: string }; Returns: Json }
       my_rewards: { Args: { timezone: string }; Returns: Json }
       my_words: { Args: Record<PropertyKey, never>; Returns: Json }
       open_round: { Args: { person: string; round: string }; Returns: Json }
       placement_words: { Args: Record<PropertyKey, never>; Returns: Json }
       practice_level: { Args: { person: string }; Returns: number }
+      practice_list: { Args: { list: string; person: string }; Returns: Json }
       practice_queue: { Args: { person: string }; Returns: Json }
       practice_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       random_words: { Args: { wishes: Json }; Returns: Json }

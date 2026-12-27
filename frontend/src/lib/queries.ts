@@ -3,7 +3,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { byUrgency, today } from './dates.ts'
 import type { Language } from './i18n.ts'
 import type { Topic } from './paste.ts'
-import type { GroupProgress } from './progress.ts'
+import { wordKey, type GroupProgress } from './progress.ts'
 import { rewardsFrom, type Activity } from './rewards.ts'
 import { supabase } from './supabase.ts'
 
@@ -137,7 +137,7 @@ export const useUnpickWord = () =>
   useOwnWordChange(async ({ wordId, synsetId }) => supabase.rpc('remove_own_word', { word_id: wordId, synset_id: synsetId }).throwOnError())
 
 /** Decides where a day begins. Some browsers don't know where they are. */
-const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC'
+export const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'UTC'
 
 /** What was practised each day. `rewardsFrom` turns it into XP, quests and stamps. */
 export const activityQuery = (userId: string) => queryOptions({
@@ -211,7 +211,7 @@ export function useJoinGroup() {
       const { data } = await supabase.rpc('join_group', { code }).throwOnError()
       return data
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: ['groups'] }),
+    onSuccess: () => Promise.all(['groups', 'my-lists', 'practice-summary'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
   })
 }
 
@@ -241,7 +241,7 @@ export function useLists(groupId: string) {
     queryFn: async () => {
       const { data } = await supabase
         .from('lists')
-        .select('id, title, due_on, created_at, list_items (id)')
+        .select('id, title, due_on, created_at, list_items (id, word_id, synset_id, custom_word_id)')
         .eq('group_id', groupId)
         .order('created_at', { ascending: false })
         .throwOnError()
@@ -249,7 +249,13 @@ export function useLists(groupId: string) {
       const first = (list: { list_items: { id: number }[] }) => Math.min(...list.list_items.map((item) => item.id))
       return data
         .sort((a, b) => (a.created_at === b.created_at ? first(a) - first(b) : 0))
-        .map((list) => ({ id: list.id, title: list.title, dueOn: list.due_on, words: list.list_items.length }))
+        .map((list) => ({
+          id: list.id,
+          title: list.title,
+          dueOn: list.due_on,
+          first: first(list),
+          keys: list.list_items.map((item) => wordKey({ wordId: item.word_id, synsetId: item.synset_id, customWordId: item.custom_word_id })),
+        }))
         .sort((a, b) => byUrgency(a, b))
     },
   })

@@ -64,6 +64,7 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 
 ## What the teacher sees
 
+- **Home:** groups come first for every teacher, with creating one at the top. Their own practice and games are below. Each card says how many practised in the last 7 days, the list the group is working on with how many of its words a student has started on average, and how many words need going over. Its lists fold open and closed, and start closed, for students too.
 - **Group page:** who practised on which of the last 7 days, those who did least first. Then regular mistakes: words that went wrong in the last 30 days for two students or more, or at least three times for one. A word leaves once they're ready.
 - **List page:** every word against every student. A word is not started, practising, keeps missing it (3 mistakes in 30 days), says they know it, ready, or known. Someone who tapped "I know it already" counts as known only after a right answer.
 - **Student page:** the same for one student, with the wrong words they chose or typed.
@@ -72,6 +73,9 @@ Not possible yet: closing or deleting a group, changing its code, or a teacher l
 ## Practice
 
 - **Group words and own words are practised apart.** The main button on Home practises the words on the lists of every group the person learns in, nearest date first. Own words have a button of their own, on My words and smaller on Home. Without a teacher, own words are the main practice.
+- **New words come list by list:** the nearest date first, then the oldest list, and inside a list in the order the teacher added them. Repeats from any list are mixed in.
+- **Progress in a list:** a bar shows the words started, and in a stronger colour those that are ready, which means the same as it does to the teacher. It's on Home for the list the new words come from, on every list, and after a practice that started new words.
+- **Practising one list:** a student can choose a list themselves. When few of its words are due, the others are asked early, so there's always something to go over before a lesson. A right answer that's early doesn't change when the word comes back.
 - **A word that's both** is learned once and counts as the group's. The teacher then sees every answer on it, also the ones from before it was listed, and students are told so.
 - **Own words** are picked in the dictionary, in one meaning. When there are fewer than five new ones, practice adds words from the person's level, but only while the words that are due leave room. Removing an own word forgets its progress. Typing in words that aren't in the dictionary isn't possible yet.
 - A session takes about **3 minutes**: up to 5 new words, shown first and then asked in two ways, and words that are due, up to 15 questions together.
@@ -112,7 +116,7 @@ These start out **identical to the experiment**. For what's built, `supabase/fun
 
 Games pick words around the person's level. Without one, they use the average level of the words in their practice, or A2. Playing never adds a word to someone's practice.
 
-**What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress. In rewards: the daily goal is 100 XP for everyone, the quest "Learn 5 new words" is left out because new words depend on the teacher, and in Match only the first try at a pair counts. Someone who only teaches, and hasn't played, sees their groups first on Home, without practice or rewards.
+**What differs on purpose:** answers are recorded one by one, assigned words join the queue, and teachers see part of the progress. In rewards: the daily goal is 100 XP for everyone, the quest "Learn 5 new words" is left out because new words depend on the teacher, and in Match only the first try at a pair counts. Teachers see their groups first on Home. Someone who only teaches, and hasn't played, doesn't see practice or rewards there.
 
 ## Name, look and tone
 

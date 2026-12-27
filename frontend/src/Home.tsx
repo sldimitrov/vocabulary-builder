@@ -2,9 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { Groups } from './Groups.tsx'
 import { Icon } from './Icon.tsx'
 import { t } from './lib/i18n.ts'
-import { usePracticeSummary } from './lib/practice.ts'
+import { useMyLists, usePracticeSummary, type MyList } from './lib/practice.ts'
 import { useGroups, useProfile, useRewards } from './lib/queries.ts'
 import { levelName, wordCount } from './lib/words.ts'
+import { ListBar } from './ListBar.tsx'
 import { OwnPractice } from './OwnWords.tsx'
 import { Progress } from './Rewards.tsx'
 import { Failed, Loader } from './Status.tsx'
@@ -13,17 +14,18 @@ export function Home({ userId }: { userId: string }) {
   const profile = useProfile(userId)
   const summary = usePracticeSummary(userId)
   const groups = useGroups(userId)
+  const lists = useMyLists()
   const { rewards, isPending, isError, refetch } = useRewards(userId)
 
   // One loader for the whole screen, instead of parts popping in one by one.
-  if (profile.isPending || summary.isPending || groups.isPending || isPending) return <main><Loader /></main>
+  if (profile.isPending || summary.isPending || groups.isPending || lists.isPending || isPending) return <main><Loader /></main>
   const isTeacher = profile.data?.isTeacher ?? false
-  // Someone who only teaches comes for their groups. They don't need practice or quests, unless they play too.
+  // Practice and quests are left out for someone who only teaches, unless they play too.
   const onlyTeaches = isTeacher && !!groups.data?.every((g) => g.teaching) && rewards?.xp === 0
   const hasTeacher = !!groups.data?.some((g) => !g.teaching)
-  // Joining or creating the first group is what a new account needs most, until they start learning alone.
+  // Teachers come for their groups. Joining the first one is also what a new account needs most, until they start learning alone.
   const alone = !!summary.data && (summary.data.level !== null || summary.data.due + summary.data.fresh > 0)
-  const groupsFirst = onlyTeaches || (groups.data?.length === 0 && !alone)
+  const groupsFirst = isTeacher || (groups.data?.length === 0 && !alone)
   return (
     <main className="home">
       <h1>{profile.data ? t('Hello, {name}', { name: profile.data.name }) : t('Hello')}</h1>
@@ -68,6 +70,7 @@ function Alone({ own, level }: { own: { due: number; fresh: number }; level: num
 }
 
 function FromTeacher({ due, fresh }: { due: number; fresh: number }) {
+  const list = useMyLists().data?.find((l) => l.started < l.total)
   if (due + fresh === 0) {
     return (
       <section className="today done" aria-labelledby="today-title">
@@ -79,10 +82,11 @@ function FromTeacher({ due, fresh }: { due: number; fresh: number }) {
       </section>
     )
   }
-  return <ToPractise due={due} fresh={fresh} />
+  return <ToPractise due={due} fresh={fresh} list={list} />
 }
 
-function ToPractise({ due, fresh, words }: { due: number; fresh: number; words?: 'own' }) {
+/** `list` is where the new words come from. */
+function ToPractise({ due, fresh, words, list }: { due: number; fresh: number; words?: 'own'; list?: MyList }) {
   return (
     <section className="today" aria-labelledby="today-title">
       <div>
@@ -92,6 +96,7 @@ function ToPractise({ due, fresh, words }: { due: number; fresh: number; words?:
           {due > 0 && <li><Icon name="repeat" />{t('{n} to repeat', { n: due })}</li>}
           <li><Icon name="clock" />{t('3 minutes')}</li>
         </ul>
+        {list && <div className="now"><strong>{list.title}</strong><ListBar list={list} /></div>}
       </div>
       <Link to="/practice" search={{ words }} className="button go"><Icon name="play" />{t('Start practice')}</Link>
     </section>
