@@ -29,7 +29,8 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [x] The app is published on Vercel at `staywords.app`
 - [ ] The app in Bulgarian. Live. The two email templates still have to be pasted into Supabase again
-- [ ] Progress in each list, and practising one list. The database and the practice function are live; the app still has to be deployed
+- [x] Progress in each list, and practising one list
+- [ ] A form for people's opinion. The database part is live; the app still has to be deployed. The owner still has to approve the questions and the lines added to the privacy notice
 - [x] Rename a group, remove a student, leave a group
 - [ ] Close a group, and give it a new join code
 - [ ] People can delete their account and their data, in place of the note on the profile
@@ -45,6 +46,7 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 - Give a list to chosen students, for groups with mixed levels
 - Paste a lesson text and pick the words from it
 - A shared weekly goal for a group
+- An admin screen with the weekly numbers, for the owner only. Until then: `supabase/queries/weekly_numbers.sql`
 - Personal statistics, and a round built from your trouble words
 - Reminders to practise, and an installable app
 - A "something's wrong with this question" button

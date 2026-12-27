@@ -20,6 +20,7 @@ export function Privacy() {
         <li><b>Your account:</b> your name, your email address, whether you’re a student or a teacher, the app’s language, and your level if you set one. Your password is stored scrambled, so nobody can read it.</li>
         <li><b>Your groups:</b> which groups you’re in. If you teach, also their names, word lists and your own words.</li>
         <li><b>Your practice:</b> the words you add yourself, every answer you give, whether it was right, and when. From this we work out which words to show you, your progress, scores and stamps.</li>
+        <li><b>Your opinion of the app,</b> if you choose to give it on our form. We use it to improve Staywords, and email you about it only if you said we may.</li>
         <li><b>Technical records:</b> the companies that run our servers log things like your internet address (IP) and browser, to keep the service safe and working.</li>
       </ul>
       <p>Your browser also remembers that you’re signed in, your language, and whether you turned sounds off. We don’t use cookies to follow you.</p>
@@ -29,7 +30,7 @@ export function Privacy() {
         <li><b>Your teacher</b> sees your name, the days you practise, and how you’re doing with the words on your group’s lists, including your wrong answers. If a word you added yourself is on one of those lists, that includes your earlier answers on it. They can’t see your email, your level, your scores or your other words.</li>
         <li><b>Your students</b> see your name, your groups and your lists. They can’t see your email.</li>
         <li><b>Other students</b> in your group can’t see you.</li>
-        <li><b>We</b> can see what’s stored when we need to fix a problem or answer a request.</li>
+        <li><b>We</b> can see what’s stored when we need to fix a problem or answer a request. We also read what you write on our form, and count how the app is used. Nobody else in the app sees your answers on the form.</li>
       </ul>
 
       <h2>Who helps us run the app</h2>
@@ -42,10 +43,10 @@ export function Privacy() {
       <p>These companies may also handle some information in other countries, such as the United States.</p>
 
       <h2>Why we’re allowed to</h2>
-      <p>We need your account and your answers to give you the service you signed up for. We keep technical records because we have a legitimate interest in keeping the app safe.</p>
+      <p>We need your account and your answers to give you the service you signed up for. We keep technical records, count how the app is used and read your opinion because we have a legitimate interest in keeping the app safe and making it better.</p>
 
       <h2>How long we keep it</h2>
-      <p>For as long as you have an account. When you ask us to delete it, we delete your account, answers and scores within a month. The companies above may keep technical records and backups for a short time after that.</p>
+      <p>For as long as you have an account. When you ask us to delete it, we delete your account, answers, scores and opinion within a month. The companies above may keep technical records and backups for a short time after that.</p>
 
       <h2>Your rights</h2>
       <p>You can ask us for a copy of your information, and to correct it, delete it, or stop using it. You can change your name yourself in your profile. If you think we handle your information badly, you can also complain to the data protection authority in your country.</p>

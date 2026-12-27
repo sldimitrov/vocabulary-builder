@@ -12,6 +12,7 @@ frontend/  React, TypeScript, Vite
 Supabase   sign-in, Postgres, access rules, and the practice function
    ▲
 supabase/migrations/   every database change, as SQL
+supabase/queries/      what the owner runs by hand to look at the data
 ```
 
 The browser talks to the database directly, except for practice and games (see below). So **the access rules in the database are the only thing protecting the data**. Hiding something in the interface protects nothing.
@@ -35,6 +36,7 @@ The browser talks to the database directly, except for practice and games (see b
 | `cards` | One word in one person's practice, with when it's due |
 | `rounds` | One session or game, and its score. Its questions are dropped when it ends |
 | `answers` | Every answer given: question type, what was given, right or wrong, when |
+| `feedback` | What someone thinks of the app: one row per person and form, with the answers as JSON |
 
 How access works:
 
@@ -42,6 +44,7 @@ How access works:
 - Policies ask `private.my_groups(role)` which groups the person is in. Reuse it for new tables that belong to a group.
 - Lists, their words and custom words carry a `group_id`: members read, the teacher changes. `list_items` has to match the group of both its list and its custom word, so groups can't be mixed.
 - `import_lists` turns a pasted table into lists, all or nothing. It runs with the caller's own rights, so the policies above decide. `frontend/src/lib/paste.ts` reads the table in the browser.
+- `feedback` can only be read, added to and changed by its owner. The questions are in `frontend/src/lib/feedback.ts`; a new one needs no migration, only a line in `supabase/queries/feedback.sql`, where we read the answers.
 - `own_words` can only be read and added to by their owner, and are removed through `remove_own_word`, which also drops the card.
 - **`profiles` is read column by column**, because teachers can read their students' rows. `level` is left out, and people get their own through `practice_summary`. A new column is private until it's granted.
 - Everyone signed in can read the dictionary, and nobody can change it from the app. The app reads it through `search_words` and `word_details`.
@@ -145,6 +148,8 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-27 | Translations are our own two small files, without a library | Two languages need little more than a list of texts, and TypeScript finds a missing one. A third language would mean one more file |
 | 2026-12-27 | Students see their progress in each list, as words started and ready, and can practise one list | The owner's choice. Counting only known words would look stuck, because a word takes about four weeks to become known |
 | 2026-12-27 | Teachers always see their groups first on Home | The owner's choice. Before, a teacher who played one game lost that view |
+| 2026-12-27 | The owner reads how the app is used from a saved query, `supabase/queries/weekly_numbers.sql`, in Supabase. No analytics service, and no admin screen yet | Nearly everything is already saved, and the site promises no tracking. An admin screen needs a new permission; it waits until real use shows which numbers matter |
+| 2026-12-27 | The feedback form is part of the app, not Google Forms | The owner's choice, for a simpler experience. Answers stay in our own database, and are deleted with the account |
 
 ## Decisions open
 

@@ -197,6 +197,42 @@ export type Database = {
           },
         ]
       }
+      feedback: {
+        Row: {
+          answers: Json
+          ease: number
+          form: string
+          may_contact: boolean
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: Json
+          ease: number
+          form: string
+          may_contact?: boolean
+          sent_at?: string
+          user_id?: string
+        }
+        Update: {
+          answers?: Json
+          ease?: number
+          form?: string
+          may_contact?: boolean
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feedback_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       groups: {
         Row: {
           created_at: string

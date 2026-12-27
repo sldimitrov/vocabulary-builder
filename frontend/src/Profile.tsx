@@ -34,6 +34,11 @@ export function Profile({ userId }: { userId: string }) {
       <Rename userId={userId} name={name} />
       <Level userId={userId} isTeacher={isTeacher} />
       <Role userId={userId} isTeacher={isTeacher} />
+      <section className="panel" aria-labelledby="opinion-title">
+        <h2 id="opinion-title">{t('Your opinion')}</h2>
+        <p>{t('Tell us what helps you and what gets in the way.')}</p>
+        <div><Link to="/feedback" className="button"><Icon name="pencil" />{t('Give your opinion')}</Link></div>
+      </section>
       <section className="panel" aria-labelledby="account-title">
         <h2 id="account-title">{t('Account')}</h2>
         <p>{tx('You sign in as {email}. Nobody else in the app can see this address.', { email: <strong>{email}</strong> })}</p>

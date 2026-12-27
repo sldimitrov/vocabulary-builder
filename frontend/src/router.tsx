@@ -1,5 +1,6 @@
 import { createRootRouteWithContext, createRoute, createRouter, Link, redirect } from '@tanstack/react-router'
 import { Dictionary } from './Dictionary.tsx'
+import { FeedbackPage } from './Feedback.tsx'
 import { GroupPage } from './GroupPage.tsx'
 import { StudentPage } from './GroupProgress.tsx'
 import { Guide } from './Guide.tsx'
@@ -158,6 +159,14 @@ const stamps = createRoute({
   },
 })
 
+const feedback = createRoute({
+  getParentRoute: () => root,
+  path: '/feedback',
+  component: function FeedbackRoute() {
+    return <FeedbackPage userId={feedback.useRouteContext().userId} />
+  },
+})
+
 // Where people sign in. Once they have, there's only Home to show.
 const toHome = () => { throw redirect({ to: '/', replace: true }) }
 const signIn = createRoute({ getParentRoute: () => root, path: '/sign-in', beforeLoad: toHome })
@@ -202,7 +211,7 @@ const match = createRoute({
 })
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
-const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, signIn, signUp, guide, privacy, credits, practice, placement, sprint, match, spelling])
+const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, feedback, signIn, signUp, guide, privacy, credits, practice, placement, sprint, match, spelling])
 
 /** One per person: a router remembers who it was made for, so it can't be shared between accounts. */
 export const createAppRouter = (userId: string) => createRouter({ routeTree, context: { userId }, scrollRestoration: true })

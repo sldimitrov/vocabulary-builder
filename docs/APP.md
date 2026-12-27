@@ -100,6 +100,12 @@ Name, language and level (which can be changed), email, groups, and how many wor
 
 **The guide for teachers** (`frontend/src/Guide.tsx`, in Bulgarian `GuideBg.tsx`) is one page, also when printed. It names buttons on the teacher's screens, so change them together.
 
+## Asking for people's opinion
+
+One form for students and one for teachers, about 2 minutes, where only "how easy is it" needs an answer. It's always on the profile. Home invites a student after a week and a teacher after two, once they've earned a point or have a group, until they answer or tap "Not now". People can open their answers again and change them.
+
+**Nobody else in the app sees the answers**, also not the teacher, and the form says so. The owner reads them, and emails only those who allowed it.
+
 ## Learning and game rules
 
 These start out **identical to the experiment**. For what's built, `supabase/functions/practice/` now holds the exact rules. For the rest, copy the numbers from the experiment.

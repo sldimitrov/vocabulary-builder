@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { FeedbackInvite } from './Feedback.tsx'
 import { Groups } from './Groups.tsx'
 import { Icon } from './Icon.tsx'
 import { t } from './lib/i18n.ts'
@@ -33,6 +34,7 @@ export function Home({ userId }: { userId: string }) {
       {!onlyTeaches && <Today userId={userId} hasTeacher={hasTeacher} />}
       {rewards && !onlyTeaches && <Progress rewards={rewards} />}
       {isError && <Failed retry={refetch}>{t('We couldn’t load your progress.')}</Failed>}
+      <FeedbackInvite userId={userId} used={isTeacher ? !!groups.data?.some((g) => g.teaching) : !!rewards?.xp} />
       <Games userId={userId} />
       {!groupsFirst && <Groups userId={userId} isTeacher={isTeacher} />}
     </main>
