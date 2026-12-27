@@ -29,7 +29,7 @@ Step 5 closes the core loop. If time gets short, steps 6 and 7 can follow the fi
 - [ ] Forgotten passwords can be reset. Built; still to try with a real email
 - [x] The app is published on Vercel at `staywords.app`
 - [ ] The app in Bulgarian. Live. The two email templates still have to be pasted into Supabase again
-- [ ] Progress in each list, and practising one list. Built; the database change (`20261227150000_list_progress.sql`) goes live first, then the practice function, then the app
+- [ ] Progress in each list, and practising one list. The database and the practice function are live; the app still has to be deployed
 - [x] Rename a group, remove a student, leave a group
 - [ ] Close a group, and give it a new join code
 - [ ] People can delete their account and their data, in place of the note on the profile
