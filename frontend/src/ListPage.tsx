@@ -2,10 +2,12 @@ import { Link } from '@tanstack/react-router'
 import { useState, type SubmitEvent } from 'react'
 import { AddWords } from './AddWords.tsx'
 import { ListProgress } from './GroupProgress.tsx'
+import { ListBar } from './ListBar.tsx'
 import { ListFields } from './ListFields.tsx'
 import { t } from './lib/i18n.ts'
 import { dueText } from './lib/dates.ts'
 import { useDeleteList, useEditCustomWord, useGroups, useList, useRemoveItem, useUpdateList, type ListItem, type WordList } from './lib/queries.ts'
+import { useMyLists } from './lib/practice.ts'
 import { posName, readOwnWord, wordCount } from './lib/words.ts'
 import { OwnWordFields } from './OwnWord.tsx'
 import { Icon } from './Icon.tsx'
@@ -14,6 +16,7 @@ import { Failed, Loader } from './Status.tsx'
 export function ListPage({ id, userId, openGroup }: { id: string; userId: string; openGroup: (id: string) => void }) {
   const list = useList(id)
   const groups = useGroups(userId)
+  const mine = useMyLists().data?.find((l) => l.id === id)
 
   if (list.isPending || groups.isPending) return <main><Loader /></main>
   if (list.isError || groups.isError) {
@@ -45,6 +48,12 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
       </div>
       {group.teaching && group.students.length > 0 && items.length > 0 && <ListProgress group={group} list={list.data} />}
       {group.teaching && <AddWords list={list.data} />}
+      {items.length > 0 && !group.teaching && (
+        <div className="practise-list">
+          {mine && <ListBar list={mine} />}
+          <Link to="/practice" search={{ list: id }} className="button primary"><Icon name="play" />{t('Practise this list')}</Link>
+        </div>
+      )}
       {items.length === 0 && !group.teaching && <p>{t('Your teacher hasn’t added any words yet.')}</p>}
       {items.length > 0 && (
         <ul className="items">

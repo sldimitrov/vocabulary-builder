@@ -41,6 +41,8 @@ export async function handle(rpc: Rpc, person: string, input: unknown, now = Dat
   if (input.action === 'start') {
     if (!MODES.includes(input.mode)) throw new BadRequest('Unknown mode')
     if (input.words !== undefined && input.words !== 'group' && input.words !== 'own') throw new BadRequest('Unknown words')
+    if (input.list !== undefined && !isUuid(input.list)) throw new BadRequest('Unknown list')
+    if (input.list !== undefined && input.mode === 'practice') return startList(rpc, person, input.list, now)
     return start(rpc, person, input.mode as Mode, input.words, now)
   }
   if (input.action === 'place') return place(rpc, person, input, now)
@@ -62,13 +64,28 @@ async function start(rpc: Rpc, person: string, mode: Mode, words: Words | undefi
     : mode === 'sprint' ? { questions: await sprint(rpc, queue, level) }
     : mode === 'match' ? { questions: await match(rpc, queue, level) }
     : { questions: await spelling(rpc, queue, level) }
+  return begin(rpc, person, mode, questions, intros)
+}
+
+/** One list. Someone who chose it wants to go over it now, so words that aren't due yet fill the room that's left. */
+async function startList(rpc: Rpc, person: string, list: string, now: number): Promise<Round> {
+  const [queue, keys]: [Queued[], string[]] = await Promise.all([rpc('practice_queue', { person }), rpc('practice_list', { person, list })])
+  const listed = new Set(keys)
+  const { questions, intros } = await session(rpc, queue.filter((w) => listed.has(keyOf(w))), now, null, queue)
+  return begin(rpc, person, 'practice', questions, intros)
+}
+
+async function begin(rpc: Rpc, person: string, mode: Mode, questions: Question[], intros: Round['intros']): Promise<Round> {
   // Nothing to play means nothing to keep.
   const id: string = questions.length ? await rpc('create_round', { person, mode, questions }) : ''
   return { id, mode, intros, questions }
 }
 
-/** `suggest` fills up with new words at someone's level, but only while the words that are due leave room. */
-async function session(rpc: Rpc, queue: Queued[], now: number, suggest: { person: string; level: number } | null) {
+/**
+ * `suggest` fills up with new words at someone's level, but only while the words that are due leave room.
+ * `everything` is for practising one list: `queue` is that list, which also brings words early, and wrong options come from the rest.
+ */
+async function session(rpc: Rpc, queue: Queued[], now: number, suggest: { person: string; level: number } | null, everything?: Queued[]) {
   const fresh = queue.filter((w) => !w.started).slice(0, NEW_WORDS)
   if (suggest) {
     const waiting = queue.filter((w) => w.started && Date.parse(w.dueAt!) <= now).length
@@ -78,10 +95,12 @@ async function session(rpc: Rpc, queue: Queued[], now: number, suggest: { person
       fresh.push(...found.map((w) => ({ ...w, dueAt: null, started: false, own: true })))
     }
   }
-  const due = queue.filter((w) => w.started && Date.parse(w.dueAt!) <= now).slice(0, SESSION_QUESTIONS - 2 * fresh.length)
+  const started = queue.filter((w) => w.started && (everything || Date.parse(w.dueAt!) <= now))
+  if (everything) started.sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!))
+  const due = started.slice(0, SESSION_QUESTIONS - 2 * fresh.length)
   const facts = await factsFor(rpc, [...fresh, ...due])
   const find = (words: Queued[]) => words.flatMap((w) => facts.get(keyOf(w)) ?? [])
-  const supplies = await suppliesFor(rpc, [...facts.values()], queue)
+  const supplies = await suppliesFor(rpc, [...facts.values()], everything ?? queue)
 
   const [newWords, reviews] = [find(fresh), find(due)]
   const rounds = newWords.map((w) => mixed(w, 2, supplies))

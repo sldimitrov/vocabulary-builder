@@ -4,7 +4,7 @@ import { rootRouteId, useRouteContext } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import type { Mode, PlacementWord, Request, Result, Round, WordRef, Words } from '../../../supabase/functions/practice/rules.ts'
 import { today } from './dates.ts'
-import { activityQuery } from './queries.ts'
+import { activityQuery, timezone } from './queries.ts'
 import { earnedBetween, rewardsFrom, type Activity, type Earned, type Rewards } from './rewards.ts'
 import { supabase } from './supabase.ts'
 import { levelName } from './words.ts'
@@ -58,6 +58,35 @@ export function usePracticeSummary(userId: string) {
   })
 }
 
+/** A teacher's list, with the student's own progress. `started` includes `ready`, which means the same as it does to the teacher. */
+export type MyList = { id: string; title: string; total: number; started: number; ready: number }
+export const isFinished = (list: MyList) => list.ready === list.total
+
+/** In the order practice brings new words. Empty for someone who isn't a student in any group. */
+export function useMyLists(enabled = true) {
+  const userId = useRouteContext({ from: rootRouteId, select: (context) => context.userId })
+  return useQuery({
+    queryKey: ['my-lists', userId],
+    enabled,
+    retry: 1, // Home waits for it, and works without
+    queryFn: async () => {
+      const { data } = await supabase.rpc('my_lists', { timezone: timezone() }).throwOnError()
+      return data as MyList[]
+    },
+  })
+}
+
+/** The lists that got new words since this screen opened, to show after a round. */
+export function useListsMoved(): { list: MyList; added: number }[] {
+  const { data } = useMyLists()
+  const [before, setBefore] = useState(data)
+  if (!before && data) setBefore(data)
+  return (data ?? []).flatMap((list) => {
+    const added = list.started - (before?.find((b) => b.id === list.id)?.started ?? list.started)
+    return added > 0 ? [{ list, added }] : []
+  })
+}
+
 /** Eight words from each level, easy to hard. They stay the same while the screen is open. */
 export function usePlacementWords() {
   return useQuery({
@@ -82,11 +111,11 @@ export function usePlace() {
 }
 
 /** Starts a round when the screen opens. `restart` gets a new one. */
-export function useRound(mode: Mode, words?: Words) {
+export function useRound(mode: Mode, words?: Words, list?: string) {
   const [turn, setTurn] = useState(() => crypto.randomUUID())
   const round = useQuery({
-    queryKey: ['round', mode, words, turn],
-    queryFn: () => ask<Round>({ action: 'start', mode, words }),
+    queryKey: ['round', mode, words, list, turn],
+    queryFn: () => ask<Round>({ action: 'start', mode, words, list }),
     staleTime: Infinity, // a round must not change while it's being played
     gcTime: 0,
   })
@@ -131,7 +160,7 @@ export function useSaveRound(round: string) {
     finish: async () => {
       await line.current
       const result = (await persist({ action: 'finish', round })) as Result
-      for (const key of ['practice-summary', 'my-words']) void client.invalidateQueries({ queryKey: [key] })
+      for (const key of ['practice-summary', 'my-words', 'my-lists']) void client.invalidateQueries({ queryKey: [key] })
       showEarned().catch(() => {}) // the round itself is saved, and Home shows the total
       return result
     },

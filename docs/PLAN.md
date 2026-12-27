@@ -53,9 +53,10 @@ How access works:
 - It picks the words, builds the questions, judges each answer, moves the word's schedule and works out the score. The browser only sends what was tapped or typed, so nobody can send in a made-up score.
 - The right answers do travel to the browser with the questions, so that play reacts at once. A student who digs in the browser's tools could read them.
 - `index.ts` checks who is asking. It uses the secret key, which skips the access rules, so every database function it calls gets that person's id.
-- `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`, My words comes from `my_words`, and rewards from `my_rewards`. All three only ever return the caller's own; Supabase's security check warns about them, as expected.
+- `cards`, `rounds` and `answers` can't be read or changed from the app. The home screen gets its numbers from `practice_summary`, My words comes from `my_words`, rewards from `my_rewards`, and a student's progress in each list from `my_lists`. All four only ever return the caller's own; Supabase's security check warns about them, as expected.
 - `private.practice_words` decides what counts as someone's own word and what as their group's. Home, My words and practice all use it.
 - Teachers get their view from `group_progress`. It returns nothing to anyone who doesn't teach that group, and nothing about words that aren't on its lists. `frontend/src/TeacherSees.tsx` tells students what it shows, so **change them together**.
+- `my_lists` repeats what "ready" means from `group_progress`, so change them together. A test checks that they agree.
 - Rewards aren't stored. `my_rewards` counts what someone did each day, and `frontend/src/lib/rewards.ts` turns that into XP, quests and stamps. **Changing a rule there changes everyone's past rewards**, including which quests they had. `my_rewards` also repeats the rules of `schedule.ts` in SQL; a test checks that they agree.
 - `rules.ts` is shared with the browser. Keep it free of imports.
 - `practice.test.ts` plays whole rounds against the in-memory database. After changing `index.ts`, also run `deno check` on it.
@@ -142,6 +143,8 @@ There is **one Supabase project, and it's the live one**. Test access rules with
 | 2026-12-26 | Resend sends the emails, from `hello@staywords.app` (was the rest of D6) | It replaces the Gmail stopgap. Supabase reaches it through custom SMTP, so no code changed. Emails to `hello@` are forwarded by Porkbun to the owner's Gmail. The Site URL in Supabase is `https://www.staywords.app`, because Vercel sends the plain address there |
 | 2026-12-27 | The app is in Bulgarian or English, chosen in the profile, and starts in Bulgarian | The owner's choice: the first users are Bulgarian, many of them older, some at A2. A column on `profiles`, so the choice follows people to other devices |
 | 2026-12-27 | Translations are our own two small files, without a library | Two languages need little more than a list of texts, and TypeScript finds a missing one. A third language would mean one more file |
+| 2026-12-27 | Students see their progress in each list, as words started and ready, and can practise one list | The owner's choice. Counting only known words would look stuck, because a word takes about four weeks to become known |
+| 2026-12-27 | Teachers always see their groups first on Home | The owner's choice. Before, a teacher who played one game lost that view |
 
 ## Decisions open
 

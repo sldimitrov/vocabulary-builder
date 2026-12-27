@@ -168,11 +168,11 @@ const credits = createRoute({ getParentRoute: () => root, path: '/credits', comp
 const practice = createRoute({
   getParentRoute: () => root,
   path: '/practice',
-  // The group's words, unless the address asks for their own.
-  validateSearch: ({ words }: Record<string, unknown>): { words?: 'own' } => (words === 'own' ? { words } : {}),
+  // The group's words, unless the address asks for one list or their own.
+  validateSearch: ({ words, list }: Record<string, unknown>): { words?: 'own'; list?: string } => (list ? { list: String(list) } : words === 'own' ? { words } : {}),
   component: function PracticeRoute() {
-    const words = practice.useSearch().words ?? 'group'
-    return <Practice key={words} words={words} />
+    const { words = 'group', list } = practice.useSearch()
+    return <Practice key={list ?? words} words={words} list={list} />
   },
 })
 const placement = createRoute({

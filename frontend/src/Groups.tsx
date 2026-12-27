@@ -4,8 +4,8 @@ import { Icon } from './Icon.tsx'
 import { JoinCode } from './JoinCode.tsx'
 import { t, tx } from './lib/i18n.ts'
 import { today } from './lib/dates.ts'
-import { daysThisWeek, regularMistakes } from './lib/progress.ts'
-import { useCreateGroup, useGroupProgress, useGroups, useJoinGroup, type Group } from './lib/queries.ts'
+import { currentList, daysThisWeek, regularMistakes } from './lib/progress.ts'
+import { useCreateGroup, useGroupProgress, useGroups, useJoinGroup, useLists, type Group } from './lib/queries.ts'
 import { Lists } from './Lists.tsx'
 import { Failed } from './Status.tsx'
 import { TeacherSees } from './TeacherSees.tsx'
@@ -26,20 +26,22 @@ export function Groups({ userId, isTeacher }: { userId: string; isTeacher: boole
   }
   return (
     <section className="section" aria-labelledby="groups-title">
-      <h2 id="groups-title">{t('Your groups')}</h2>
+      <div className="groups-head">
+        <h2 id="groups-title">{t('Your groups')}</h2>
+        <div className="buttons">
+          {isTeacher && <button type="button" className="primary" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="plus" />{t('Create a group')}</button>}
+          <button type="button" className={isTeacher ? 'quiet' : ''} aria-expanded={adding === 'join'} onClick={() => open('join')}><Icon name="people" />{isTeacher ? t('Join with a code') : t('Join a group')}</button>
+        </div>
+      </div>
+      <p role="status" hidden={!note}>{note}</p>
+      {adding === 'join' && <JoinGroup groups={groups.data} onDone={done} />}
+      {adding === 'teach' && <CreateGroup onDone={done} />}
       {groups.data.length === 0 && (isTeacher
         ? <p>{t('Create your first group, then send your students its code.')}</p>
         : <p>{tx('You’re not in a group yet. Join one with your teacher’s code. If you teach, {link}.', { link: <Link to="/profile">{t('switch to teacher in your profile')}</Link> })}</p>
       )}
       {groups.data.length > 0 && <ul className="groups">{groups.data.map((group) => <GroupCard key={group.id} group={group} />)}</ul>}
-      <div className="buttons">
-        {isTeacher && <button type="button" aria-expanded={adding === 'teach'} onClick={() => open('teach')}><Icon name="teach" />{t('Create a group')}</button>}
-        <button type="button" aria-expanded={adding === 'join'} onClick={() => open('join')}><Icon name="people" />{t('Join a group')}</button>
-        {isTeacher && <Link to="/guide">{t('Guide for teachers')}</Link>}
-      </div>
-      <p role="status" hidden={!note}>{note}</p>
-      {adding === 'join' && <JoinGroup groups={groups.data} onDone={done} />}
-      {adding === 'teach' && <CreateGroup onDone={done} />}
+      {isTeacher && <p><Link to="/guide">{t('Guide for teachers')}</Link></p>}
     </section>
   )
 }
@@ -88,12 +90,15 @@ function GroupCard({ group }: { group: Group }) {
 /** For the teacher, also while the card is closed. The group's own page has the details. */
 function Overview({ group }: { group: Group }) {
   const { data } = useGroupProgress(group.id)
-  if (!data) return null // the group's page says what's wrong
+  const lists = useLists(group.id).data
+  if (!data || !lists) return null // the group's page says what's wrong
+  const now = currentList(lists, data.students, today())
   const practised = data.students.filter((student) => daysThisWeek(student, today()) > 0).length
   const mistakes = regularMistakes(data).length
   return (
     <ul className="overview">
       <li><Icon name="calendar" />{t('Practised in the last 7 days: {n} of {total}', { n: practised, total: data.students.length })}</li>
+      {now && <li><Icon name="list" /><span><b>{now.list.title}</b><small>{t('On average {n} of {total} words started', { n: now.started, total: now.list.keys.length })}</small></span></li>}
       <li><Icon name={mistakes ? 'repeat' : 'check'} />{mistakes ? t('Words to go over: {n}', { n: mistakes }) : t('No regular mistakes')}</li>
     </ul>
   )

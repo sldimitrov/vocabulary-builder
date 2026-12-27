@@ -45,6 +45,17 @@ They come from `frontend/src/index.css`. If one changes there, change it here.
 
 Both are free, also for commercial use.
 
+## Marko, the mascot
+
+Marko (Марко) is a dachshund made from the logo's marker stroke. The word is written on his body, so a longer word makes a longer dog. All his files are in `mascot/`.
+
+- **Standing:** a word you're still learning. `marko-standing.svg`
+- **Resting:** a word you know. It stays. `marko-resting.svg`
+- On dark or blue backgrounds, use the files ending in `-dark`.
+- With a word: open `word-dog-maker.html` in a browser, type the word and download the picture.
+
+He never looks sad or disappointed, and never makes anyone feel guilty about a missed day. He doesn't replace the logo or the icon. The other pictures in the folder are early sketches, apart from `marko-final.png`, which shows both poses.
+
 ## What we stand for
 
 - **The teacher leads.** Students practise their own teacher's words.

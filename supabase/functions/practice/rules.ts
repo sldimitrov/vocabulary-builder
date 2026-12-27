@@ -35,8 +35,8 @@ export type Result = { score: number | null; best: number | null; correct: numbe
 export type PlacementWord = { wordId: string; level: number }
 
 export type Request =
-  /** `words` is only for practice: what a teacher gave them, or their own. Without it, everything. */
-  | { action: 'start'; mode: Mode; words?: Words }
+  /** `words` and `list` are only for practice: what a teacher gave them, their own, or one list. Without them, everything. */
+  | { action: 'start'; mode: Mode; words?: Words; list?: string }
   /** `position` is the question's place in the round. `attempt` counts up from 0 for each question. */
   | { action: 'answer'; round: string; position: number; attempt: number; given: string }
   /** "I know it already", for a word that was introduced. */
