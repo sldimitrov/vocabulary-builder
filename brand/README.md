@@ -15,6 +15,7 @@
 | Icon | `staywords-icon.svg`, or `.png` at 192, 512 and 1024 pixels |
 | Profile pictures and app stores, which round the corners themselves | `staywords-icon-square-1024.png` |
 | Link previews and social posts | `staywords-share-1200x630.png` |
+| First Instagram posts, in Bulgarian, 1080 × 1350 | `social/post-1-staywords.png`, `post-2-reluctant.png`, `post-3-story.png` |
 | Email signature | `email-signature.html`. Open it in a browser and copy it into Gmail |
 
 Use the SVG where you can: it stays sharp at any size. The letters are outlines, so no font is needed.
