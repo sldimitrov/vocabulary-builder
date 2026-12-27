@@ -1,6 +1,7 @@
 // Everything the app reads from or changes in Supabase. Access rules live in the database, not here.
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { byUrgency, today } from './dates.ts'
+import type { Language } from './i18n.ts'
 import type { Topic } from './paste.ts'
 import type { GroupProgress } from './progress.ts'
 import { rewardsFrom, type Activity } from './rewards.ts'
@@ -48,10 +49,10 @@ export function useProfile(userId: string) {
     queryKey: ['profile', userId],
     queryFn: async () => {
       const [{ data }, { data: { session } }] = await Promise.all([
-        supabase.from('profiles').select('name, is_teacher, created_at').eq('id', userId).single().throwOnError(),
+        supabase.from('profiles').select('name, is_teacher, language, created_at').eq('id', userId).single().throwOnError(),
         supabase.auth.getSession(),
       ])
-      return { name: data.name, isTeacher: data.is_teacher, since: data.created_at, email: session?.user.email ?? '' }
+      return { name: data.name, isTeacher: data.is_teacher, language: data.language as Language, since: data.created_at, email: session?.user.email ?? '' }
     },
   })
 }
@@ -69,6 +70,17 @@ export function useSetTeacher(userId: string) {
   return useMutation({
     mutationFn: async (isTeacher: boolean) => supabase.from('profiles').update({ is_teacher: isTeacher }).eq('id', userId).throwOnError(),
     onSuccess: () => client.invalidateQueries({ queryKey: ['profile'] }),
+  })
+}
+
+/** App follows the profile, so the screen changes language as soon as this is saved. */
+export function useSetLanguage(userId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (language: Language) => supabase.from('profiles').update({ language }).eq('id', userId).throwOnError(),
+    onSuccess: (_, language) => {
+      client.setQueryData(['profile', userId], (profile: object | undefined) => profile && { ...profile, language })
+    },
   })
 }
 

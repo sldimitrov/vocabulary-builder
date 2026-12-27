@@ -2,7 +2,7 @@
 
 **Name:** Staywords. One word, capital S.
 **Promise:** the words from your lesson stay with you.
-**Line:** Words from your lessons, practised until they stick.
+**Line:** Words from your lessons, practised until they stick. In Bulgarian: „Думите от уроците ви остават с вас.“
 **Address:** [staywords.app](https://staywords.app)
 
 ## Which file to use

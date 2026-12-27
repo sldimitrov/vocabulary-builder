@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
+import { t, tx } from './lib/i18n.ts'
 import { useWordSearch } from './lib/queries.ts'
 import { levelName, posName } from './lib/words.ts'
 import { Failed, Loader } from './Status.tsx'
@@ -16,19 +17,19 @@ export function Dictionary({ query, onSearch }: { query: string; onSearch: (quer
 
   return (
     <main className="dictionary">
-      <h1>Dictionary</h1>
+      <h1>{t('Dictionary')}</h1>
       <label>
-        Find a word or phrase
+        {t('Find a word or phrase')}
         <input type="search" defaultValue={query} onChange={(e) => type(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
       </label>
 
-      {!query && <p>Type the start of any English word to see its meanings, synonyms and opposites.</p>}
-      {query && words.isPending && <Loader label="Searching" />}
+      {!query && <p>{t('Type the start of any English word to see its meanings, synonyms and opposites.')}</p>}
+      {query && words.isPending && <Loader label={t('Searching')} />}
       {words.isError && (
-        <Failed retry={() => words.refetch()}>We couldn’t search the dictionary.</Failed>
+        <Failed retry={() => words.refetch()}>{t('We couldn’t search the dictionary.')}</Failed>
       )}
       {query && words.data?.length === 0 && (
-        <p role="status">Nothing starts with “{query}”. Check the spelling, or try the basic form: “go” instead of “went”.</p>
+        <p role="status">{t('Nothing starts with “{query}”.', { query })} {t('Check the spelling, or try the basic form: “go” instead of “went”.')}</p>
       )}
       {query && words.data && words.data.length > 0 && (
         <ul className="entries">
@@ -45,9 +46,13 @@ export function Dictionary({ query, onSearch }: { query: string; onSearch: (quer
         </ul>
       )}
       <p className="credits">
-        Words from <a href="https://en-word.net/">Open English WordNet</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
-        based on Princeton WordNet. Levels are estimated from <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a>{' '}
-        (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). We changed some entries. <Link to="/credits">All credits and licences</Link>
+        {tx('Words from {wordnet} ({by}), based on Princeton WordNet. Levels are estimated from {frequency} ({sa}). We changed some entries.', {
+          wordnet: <a href="https://en-word.net/">Open English WordNet</a>,
+          by: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>,
+          frequency: <a href="https://github.com/hermitdave/FrequencyWords">FrequencyWords</a>,
+          sa: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>,
+        })}{' '}
+        <Link to="/credits">{t('All credits and licences')}</Link>
       </p>
     </main>
   )

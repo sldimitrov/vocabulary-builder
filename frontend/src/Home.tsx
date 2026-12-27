@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Groups } from './Groups.tsx'
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 import { usePracticeSummary } from './lib/practice.ts'
 import { useGroups, useProfile, useRewards } from './lib/queries.ts'
 import { levelName, wordCount } from './lib/words.ts'
@@ -25,11 +26,11 @@ export function Home({ userId }: { userId: string }) {
   const groupsFirst = onlyTeaches || (groups.data?.length === 0 && !alone)
   return (
     <main className="home">
-      <h1>{profile.data ? `Hello, ${profile.data.name}` : 'Hello'}</h1>
+      <h1>{profile.data ? t('Hello, {name}', { name: profile.data.name }) : t('Hello')}</h1>
       {groupsFirst && <Groups userId={userId} isTeacher={isTeacher} />}
       {!onlyTeaches && <Today userId={userId} hasTeacher={hasTeacher} />}
       {rewards && !onlyTeaches && <Progress rewards={rewards} />}
-      {isError && <Failed retry={refetch}>We couldn’t load your progress.</Failed>}
+      {isError && <Failed retry={refetch}>{t('We couldn’t load your progress.')}</Failed>}
       <Games userId={userId} />
       {!groupsFirst && <Groups userId={userId} isTeacher={isTeacher} />}
     </main>
@@ -38,7 +39,7 @@ export function Home({ userId }: { userId: string }) {
 
 function Today({ userId, hasTeacher }: { userId: string; hasTeacher: boolean }) {
   const summary = usePracticeSummary(userId)
-  if (!summary.data) return <Failed retry={() => summary.refetch()}>We couldn’t load your practice.</Failed>
+  if (!summary.data) return <Failed retry={() => summary.refetch()}>{t('We couldn’t load your practice.')}</Failed>
 
   const { own, level } = summary.data
   if (!hasTeacher) return <Alone own={own} level={level} />
@@ -56,12 +57,12 @@ function Alone({ own, level }: { own: { due: number; fresh: number }; level: num
   return (
     <section className="today" aria-labelledby="today-title">
       <div>
-        <h2 id="today-title">{level ? 'Learn 5 new words' : 'Learn on your own'}</h2>
-        <p>{level ? `They’re at about ${levelName(level)}. You can also add words you like from the dictionary.` : 'Tap the words you know, and we’ll pick new ones at your level. It takes a minute.'}</p>
+        <h2 id="today-title">{level ? t('Learn 5 new words') : t('Learn on your own')}</h2>
+        <p>{level ? t('They’re at about {level}. You can also add words you like from the dictionary.', { level: levelName(level) }) : t('Tap the words you know, and we’ll pick new ones at your level. It takes a minute.')}</p>
       </div>
       {level
-        ? <Link to="/practice" search={{ words: 'own' }} className="button go"><Icon name="play" />Start practice</Link>
-        : <Link to="/placement" className="button go"><Icon name="target" />Find my level</Link>}
+        ? <Link to="/practice" search={{ words: 'own' }} className="button go"><Icon name="play" />{t('Start practice')}</Link>
+        : <Link to="/placement" className="button go"><Icon name="target" />{t('Find my level')}</Link>}
     </section>
   )
 }
@@ -72,8 +73,8 @@ function FromTeacher({ due, fresh }: { due: number; fresh: number }) {
       <section className="today done" aria-labelledby="today-title">
         <span className="badge"><Icon name="check" size={28} /></span>
         <div>
-          <h2 id="today-title">Nothing to practise right now</h2>
-          <p>New words from your teacher come up here, and words you’ve practised come back just before you’d forget them. Until then, play a game.</p>
+          <h2 id="today-title">{t('Nothing to practise right now')}</h2>
+          <p>{t('New words from your teacher come up here, and words you’ve practised come back just before you’d forget them. Until then, play a game.')}</p>
         </div>
       </section>
     )
@@ -85,14 +86,14 @@ function ToPractise({ due, fresh, words }: { due: number; fresh: number; words?:
   return (
     <section className="today" aria-labelledby="today-title">
       <div>
-        <h2 id="today-title">{wordCount(due + fresh)} to practise</h2>
+        <h2 id="today-title">{t('{words} to practise', { words: wordCount(due + fresh) })}</h2>
         <ul className="counts">
-          {fresh > 0 && <li><Icon name="plus" />{fresh} new</li>}
-          {due > 0 && <li><Icon name="repeat" />{due} to repeat</li>}
-          <li><Icon name="clock" />3 minutes</li>
+          {fresh > 0 && <li><Icon name="plus" />{t('{n} new', { n: fresh })}</li>}
+          {due > 0 && <li><Icon name="repeat" />{t('{n} to repeat', { n: due })}</li>}
+          <li><Icon name="clock" />{t('3 minutes')}</li>
         </ul>
       </div>
-      <Link to="/practice" search={{ words }} className="button go"><Icon name="play" />Start practice</Link>
+      <Link to="/practice" search={{ words }} className="button go"><Icon name="play" />{t('Start practice')}</Link>
     </section>
   )
 }
@@ -107,15 +108,15 @@ function Games({ userId }: { userId: string }) {
   const best = usePracticeSummary(userId).data?.best ?? {}
   return (
     <section className="section" aria-labelledby="games-title">
-      <h2 id="games-title">Games</h2>
+      <h2 id="games-title">{t('Games')}</h2>
       <ul className="games">
         {GAMES.map((game) => (
           <li key={game.mode}>
             <Link to={game.to} className={game.mode}>
               <span className="badge"><Icon name={game.icon} size={28} /></span>
-              <strong>{game.title}</strong>
-              <span className="about">{game.about}</span>
-              {best[game.mode] !== undefined && <span className="best">Best {best[game.mode]}</span>}
+              <strong>{t(game.title)}</strong>
+              <span className="about">{t(game.about)}</span>
+              {best[game.mode] !== undefined && <span className="best">{t('Best {score}', { score: best[game.mode]! })}</span>}
             </Link>
           </li>
         ))}

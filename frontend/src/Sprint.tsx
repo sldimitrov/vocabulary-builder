@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { multiplier, SPRINT_SECONDS, type Round } from '../../supabase/functions/practice/rules.ts'
+import { t } from './lib/i18n.ts'
 import { useFinish, useOptionKeys } from './lib/play.ts'
 import { playAnswer } from './lib/sound.ts'
 import { useRound, useSaveRound } from './lib/practice.ts'
@@ -13,12 +14,12 @@ export function Sprint() {
   // The round is only fetched now, because the server's clock starts with it.
   if (started) return <Game again={() => setStarted(false)} />
   return (
-    <Screen title={TITLE}>
+    <Screen title={t(TITLE)}>
       <div className="finish">
         <span className="badge sprint"><Icon name="bolt" size={36} /></span>
-        <h2>{SPRINT_SECONDS} seconds</h2>
-        <p>Pick the word that means the same. Every five right in a row raises your multiplier, up to ×4. A miss resets it.</p>
-        <div className="buttons"><button type="button" className="primary" autoFocus onClick={() => setStarted(true)}><Icon name="play" />Start</button></div>
+        <h2>{t('{n} seconds', { n: SPRINT_SECONDS })}</h2>
+        <p>{t('Pick the word that means the same. Every five right in a row raises your multiplier, up to ×4. A miss resets it.')}</p>
+        <div className="buttons"><button type="button" className="primary" autoFocus onClick={() => setStarted(true)}><Icon name="play" />{t('Start')}</button></div>
       </div>
     </Screen>
   )
@@ -26,8 +27,8 @@ export function Sprint() {
 
 function Game({ again }: { again: () => void }) {
   const { round } = useRound('sprint')
-  if (!round.data) return <Waiting title={TITLE} failed={round.isError} retry={() => round.refetch()} />
-  if (round.data.questions.length === 0) return <Screen title={TITLE}><p>There aren’t enough synonyms for a sprint yet.</p></Screen>
+  if (!round.data) return <Waiting title={t(TITLE)} failed={round.isError} retry={() => round.refetch()} />
+  if (round.data.questions.length === 0) return <Screen title={t(TITLE)}><p>{t('There aren’t enough synonyms for a sprint yet.')}</p></Screen>
   return <SprintRound round={round.data} again={again} />
 }
 
@@ -80,25 +81,25 @@ function SprintRound({ round, again }: { round: Round; again: () => void }) {
 
   if (over) {
     return (
-      <Finished title={TITLE} finish={finish} save={save} missed={missed} again={{ label: 'Play again', run: again }}>
-        {(result) => <Score result={result} detail={`${result.correct} right, ${result.total - result.correct} missed.`} />}
+      <Finished title={t(TITLE)} finish={finish} save={save} missed={missed} host="/games/sprint" again={{ label: t('Play again'), run: again }}>
+        {(result) => <Score result={result} detail={t('{right} right, {missed} missed.', { right: result.correct, missed: result.total - result.correct })} />}
       </Finished>
     )
   }
   const times = multiplier(run)
   const right = given === question.answer
   return (
-    <Screen title={TITLE} failed={save.failed} aside={<span className={left <= 10_000 ? 'hurry' : ''}>{Math.ceil(left / 1000)}s</span>}>
+    <Screen title={t(TITLE)} failed={save.failed} aside={<span className={left <= 10_000 ? 'hurry' : ''}>{t('{n}s', { n: Math.ceil(left / 1000) })}</span>}>
       <Meter part={left / (SPRINT_SECONDS * 1000)} className={`heat-${times}`} />
       <article className="question">
         <p className="ask">
-          {score} points
+          {t('{score} points', { score })}
           {times > 1 && <> <span key={times} className="pop"><Marked>×{times}</Marked></span></>}
           {right && <span className="gain">+{10 * multiplier(run - 1)}</span>}
         </p>
         <h2 className="headword">{question.prompt}</h2>
         <Options key={at} options={question.options} answer={question.answer} given={given} onChoose={choose} />
-        <p className="sr" aria-live="polite">{given !== null && (right ? 'Correct' : `The answer is ${question.answer}`)}</p>
+        <p className="sr" aria-live="polite">{given !== null && (right ? t('Correct') : t('The answer is “{answer}”', { answer: question.answer }))}</p>
       </article>
     </Screen>
   )

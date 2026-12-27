@@ -8,6 +8,7 @@ import { activityQuery } from './queries.ts'
 import { earnedBetween, rewardsFrom, type Activity, type Earned, type Rewards } from './rewards.ts'
 import { supabase } from './supabase.ts'
 import { levelName } from './words.ts'
+import { t } from './i18n.ts'
 
 export type PracticeSummary = {
   /** Words that are due again. */
@@ -23,8 +24,8 @@ export type PracticeSummary = {
 
 /** What an own practice would hold, in a few words. Null when there's nothing in it. */
 export function ownText({ own, level }: PracticeSummary): string | null {
-  const parts = [own.due > 0 && `${own.due} to repeat`, own.fresh > 0 && `${own.fresh} new`].filter(Boolean)
-  return parts.length ? parts.join(', ') : level ? `New words at about ${levelName(level)}` : null
+  const parts = [own.due > 0 && t('{n} to repeat', { n: own.due }), own.fresh > 0 && t('{n} new', { n: own.fresh })].filter(Boolean)
+  return parts.length ? parts.join(', ') : level ? t('New words at about {level}', { level: levelName(level) }) : null
 }
 
 async function ask<T>(body: Request): Promise<T> {

@@ -1,6 +1,7 @@
 // What a screen shows while it waits, and when something went wrong.
 import type { ReactNode } from 'react'
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 
 /** In the middle of the screen: a word being highlighted, over and over. */
 export function Loader({ label = 'Loading' }: { label?: string }) {
@@ -26,7 +27,7 @@ export function Failed({ children, retry }: { children: ReactNode; retry: () => 
   return (
     <div className="failed" role="alert">
       <p>{children}</p>
-      <button type="button" onClick={retry}><Icon name="repeat" />Try again</button>
+      <button type="button" onClick={retry}><Icon name="repeat" />{t('Try again')}</button>
     </div>
   )
 }

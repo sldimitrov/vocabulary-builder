@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Auth, NewPassword } from './Auth.tsx'
 import { Guide } from './Guide.tsx'
 import { Credits, Privacy, PublicPage } from './Legal.tsx'
+import { setLanguage, useLanguage } from './lib/i18n.ts'
+import { useProfile } from './lib/queries.ts'
 import { openedLink, supabase } from './lib/supabase.ts'
 import { createAppRouter } from './router.tsx'
 import { Loader } from './Status.tsx'
@@ -18,6 +20,7 @@ export default function App() {
   const [session, setSession] = useState<Session | null>()
   const [resetting, setResetting] = useState(openedLink.newPassword)
   const client = useQueryClient()
+  const language = useLanguage()
 
   useEffect(() => {
     // Fires once at the start, then on every sign-in and sign-out, including in other tabs.
@@ -36,10 +39,16 @@ export default function App() {
     return window.location.pathname === '/' && !openedLink.failed ? <Welcome /> : <Auth />
   }
   if (resetting) return <NewPassword email={session.user.email ?? ''} onDone={() => setResetting(false)} />
-  return <Pages userId={session.user.id} />
+  // The router keeps its screens as they are, so a new language starts it again.
+  return <Pages key={language} userId={session.user.id} />
 }
 
 function Pages({ userId }: { userId: string }) {
   const router = useMemo(() => createAppRouter(userId), [userId])
+  // The device remembers a language too, but the person's own choice wins.
+  const saved = useProfile(userId).data?.language
+  useEffect(() => {
+    if (saved) setLanguage(saved)
+  }, [saved])
   return <RouterProvider router={router} />
 }

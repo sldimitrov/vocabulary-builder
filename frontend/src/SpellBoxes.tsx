@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type SubmitEvent } from 'react'
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 import { boxesFor, isFull, isRightLetter, readLetters, spelled } from './lib/spell.ts'
 
 /**
@@ -38,13 +39,13 @@ export function SpellBoxes({ answer, given, onSubmit }: { answer: string; given:
           </span>
         ))}
         <input ref={input} value={letters.join('')} onChange={(e) => setLetters(readLetters(e.target.value, boxes))} onSelect={toEnd} readOnly={answered} autoFocus
-          aria-label={`The word starts with ${first} and has ${count} letters. Type the rest.`}
+          aria-label={t('The word starts with {first} and has {count} letters. Type the rest.', { first, count })}
           autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="done" />
       </div>
       {!answered && (
         <div className="buttons">
-          <button type="submit" className="primary" disabled={!full}><Icon name="check" />Check</button>
-          <button type="button" className="quiet" onClick={() => onSubmit('')}><Icon name="question" />I don’t know</button>
+          <button type="submit" className="primary" disabled={!full}><Icon name="check" />{t('Check')}</button>
+          <button type="button" className="quiet" onClick={() => onSubmit('')}><Icon name="question" />{t('I don’t know')}</button>
         </div>
       )}
     </form>

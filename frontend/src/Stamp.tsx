@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { t } from './lib/i18n.ts'
 import { MATERIALS, type StampId } from './lib/rewards.ts'
 
 /** Line drawings on a 24 by 24 grid. */
@@ -46,7 +47,7 @@ export function StampArt({ id, tier, hidden = false, className = '' }: { id: Sta
       <path className="stamp-paper" d={PERFORATED} style={foil ? { fill: `url(#${uid}f)` } : undefined} />
       <rect className="stamp-frame" x="8" y="8" width="64" height="80" />
       <path className="stamp-icon" pathLength={1} transform="translate(16 20) scale(2)" d={hidden ? SECRET : DRAWINGS[id]} />
-      {!locked && <text className="stamp-value" x="40" y="82" textAnchor="middle">{MATERIALS[tier]}</text>}
+      {!locked && <text className="stamp-value" x="40" y="82" textAnchor="middle">{t(MATERIALS[tier])}</text>}
       {foil && <g clipPath={`url(#${uid}c)`}><rect className="stamp-shine" x="-40" y="-10" width="22" height="120" /></g>}
     </svg>
   )

@@ -16,14 +16,15 @@ import { Profile } from './Profile.tsx'
 import { Stamps } from './Rewards.tsx'
 import { Spelling } from './Spelling.tsx'
 import { Sprint } from './Sprint.tsx'
-import { WordPage } from './WordPage.tsx'
+import { WithWord, WordPage } from './WordPage.tsx'
+import { t } from './lib/i18n.ts'
 
 const root = createRootRouteWithContext<{ userId: string }>()({
   component: Layout,
   notFoundComponent: () => (
     <main>
-      <h1>There’s nothing here</h1>
-      <p><Link to="/">Go to Home</Link></p>
+      <h1>{t('There’s nothing here')}</h1>
+      <p><Link to="/">{t('Go to Home')}</Link></p>
     </main>
   ),
 })
@@ -182,8 +183,23 @@ const placement = createRoute({
     return <Placement userId={placement.useRouteContext().userId} onDone={() => navigate({ to: '/', replace: true })} />
   },
 })
-const sprint = createRoute({ getParentRoute: () => root, path: '/games/sprint', component: Sprint })
-const match = createRoute({ getParentRoute: () => root, path: '/games/match', component: Match })
+const openWord = ({ word }: Record<string, unknown>): { word?: string } => (word ? { word: String(word) } : {})
+const sprint = createRoute({
+  getParentRoute: () => root,
+  path: '/games/sprint',
+  validateSearch: openWord,
+  component: function SprintRoute() {
+    return <WithWord id={sprint.useSearch().word} userId={sprint.useRouteContext().userId} host="/games/sprint"><Sprint /></WithWord>
+  },
+})
+const match = createRoute({
+  getParentRoute: () => root,
+  path: '/games/match',
+  validateSearch: openWord,
+  component: function MatchRoute() {
+    return <WithWord id={match.useSearch().word} userId={match.useRouteContext().userId} host="/games/match"><Match /></WithWord>
+  },
+})
 const spelling = createRoute({ getParentRoute: () => root, path: '/games/spelling', component: Spelling })
 
 const routeTree = root.addChildren([home, group, student, importLists, list, dictionary, word, myWords, profile, stamps, signIn, signUp, guide, privacy, credits, practice, placement, sprint, match, spelling])

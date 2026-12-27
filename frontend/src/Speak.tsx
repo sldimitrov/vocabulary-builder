@@ -1,4 +1,5 @@
 import { Icon } from './Icon.tsx'
+import { t } from './lib/i18n.ts'
 
 export function Speak({ text }: { text: string }) {
   if (!('speechSynthesis' in window)) return null
@@ -11,7 +12,7 @@ export function Speak({ text }: { text: string }) {
     speechSynthesis.speak(speech)
   }
   return (
-    <button type="button" className="icon" onClick={say} aria-label={`Hear “${text}”`} title="Hear it">
+    <button type="button" className="icon" onClick={say} aria-label={t('Hear “{text}”', { text })} title={t('Hear it')}>
       <Icon name="sound" size={22} />
     </button>
   )

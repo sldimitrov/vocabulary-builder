@@ -3,6 +3,7 @@ import { useState, type SubmitEvent } from 'react'
 import { AddWords } from './AddWords.tsx'
 import { ListProgress } from './GroupProgress.tsx'
 import { ListFields } from './ListFields.tsx'
+import { t } from './lib/i18n.ts'
 import { dueText } from './lib/dates.ts'
 import { useDeleteList, useEditCustomWord, useGroups, useList, useRemoveItem, useUpdateList, type ListItem, type WordList } from './lib/queries.ts'
 import { posName, readOwnWord, wordCount } from './lib/words.ts'
@@ -19,7 +20,7 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
     const retry = () => { void list.refetch(); void groups.refetch() }
     return (
       <main>
-        <Failed retry={retry}>We couldn’t load this list.</Failed>
+        <Failed retry={retry}>{t('We couldn’t load this list.')}</Failed>
       </main>
     )
   }
@@ -27,8 +28,8 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
   if (!list.data || !group) {
     return (
       <main>
-        <h1>This list isn’t here</h1>
-        <p>It may have been deleted. <Link to="/">Go to Home</Link></p>
+        <h1>{t('This list isn’t here')}</h1>
+        <p>{t('It may have been deleted.')} <Link to="/">{t('Go to Home')}</Link></p>
       </main>
     )
   }
@@ -44,7 +45,7 @@ export function ListPage({ id, userId, openGroup }: { id: string; userId: string
       </div>
       {group.teaching && group.students.length > 0 && items.length > 0 && <ListProgress group={group} list={list.data} />}
       {group.teaching && <AddWords list={list.data} />}
-      {items.length === 0 && !group.teaching && <p>Your teacher hasn’t added any words yet.</p>}
+      {items.length === 0 && !group.teaching && <p>{t('Your teacher hasn’t added any words yet.')}</p>}
       {items.length > 0 && (
         <ul className="items">
           {items.map((item) => <Item key={item.id} item={item} listId={id} teaching={group.teaching} />)}
@@ -69,10 +70,10 @@ function Item({ item, listId, teaching }: { item: ListItem; listId: string; teac
       <li>
         <form className="stack" onSubmit={submit}>
           <OwnWordFields term={item.term} explanation={item.meaning} example={item.examples[0]} />
-          {edit.isError && <p className="error" role="alert">We couldn’t save this. Try again.</p>}
+          {edit.isError && <p className="error" role="alert">{t('We couldn’t save this. Try again.')}</p>}
           <div className="buttons">
-            <button type="submit" className="primary" disabled={edit.isPending}><Icon name="check" />Save</button>
-            <button type="button" onClick={() => setEditing(false)}>Cancel</button>
+            <button type="submit" className="primary" disabled={edit.isPending}><Icon name="check" />{t('Save')}</button>
+            <button type="button" onClick={() => setEditing(false)}>{t('Cancel')}</button>
           </div>
         </form>
       </li>
@@ -90,11 +91,11 @@ function Item({ item, listId, teaching }: { item: ListItem; listId: string; teac
       {item.examples.slice(0, 1).map((example) => <p key={example} className="example">“{example}”</p>)}
       {teaching && (
         <div className="buttons">
-          {item.customWordId && <button type="button" className="quiet" aria-label={`Edit ${item.term}`} onClick={() => setEditing(true)}><Icon name="pencil" />Edit</button>}
-          <button type="button" className="quiet danger" aria-label={`Remove ${item.term}`} disabled={remove.isPending} onClick={() => remove.mutate(item.id)}><Icon name="bin" />Remove</button>
+          {item.customWordId && <button type="button" className="quiet" aria-label={t('Edit {term}', { term: item.term })} onClick={() => setEditing(true)}><Icon name="pencil" />{t('Edit')}</button>}
+          <button type="button" className="quiet danger" aria-label={t('Remove {term}', { term: item.term })} disabled={remove.isPending} onClick={() => remove.mutate(item.id)}><Icon name="bin" />{t('Remove')}</button>
         </div>
       )}
-      {remove.isError && <p className="error" role="alert">We couldn’t remove this word. Try again.</p>}
+      {remove.isError && <p className="error" role="alert">{t('We couldn’t remove this word. Try again.')}</p>}
     </li>
   )
 }
@@ -112,23 +113,23 @@ function Settings({ list, onDeleted }: { list: WordList; onDeleted: () => void }
 
   return (
     <details>
-      <summary>Change or delete this list</summary>
+      <summary>{t('Change or delete this list')}</summary>
       <form className="panel" onSubmit={submit}>
         <ListFields title={list.title} dueOn={list.dueOn} />
-        {update.isError && <p className="error" role="alert">We couldn’t save the changes. Try again.</p>}
+        {update.isError && <p className="error" role="alert">{t('We couldn’t save the changes. Try again.')}</p>}
         <div className="buttons">
-          <button type="submit" className="primary" disabled={update.isPending}><Icon name="check" />Save</button>
-          {!sure && <button type="button" className="danger" onClick={() => setSure(true)}><Icon name="bin" />Delete list</button>}
-          <span role="status">{update.isSuccess && 'Saved'}</span>
+          <button type="submit" className="primary" disabled={update.isPending}><Icon name="check" />{t('Save')}</button>
+          {!sure && <button type="button" className="danger" onClick={() => setSure(true)}><Icon name="bin" />{t('Delete list')}</button>}
+          <span role="status">{update.isSuccess && t('Saved')}</span>
         </div>
         {sure && (
-          <div className="buttons" role="group" aria-label="Delete this list?">
-            <p>Delete this list for everyone in the group?</p>
-            <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onDeleted })}><Icon name="bin" />Yes, delete it</button>
-            <button type="button" onClick={() => setSure(false)}>Keep it</button>
+          <div className="buttons" role="group" aria-label={t('Delete this list?')}>
+            <p>{t('Delete this list for everyone in the group?')}</p>
+            <button type="button" className="danger" disabled={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: onDeleted })}><Icon name="bin" />{t('Yes, delete it')}</button>
+            <button type="button" onClick={() => setSure(false)}>{t('Keep it')}</button>
           </div>
         )}
-        {remove.isError && <p className="error" role="alert">We couldn’t delete the list. Try again.</p>}
+        {remove.isError && <p className="error" role="alert">{t('We couldn’t delete the list. Try again.')}</p>}
       </form>
     </details>
   )

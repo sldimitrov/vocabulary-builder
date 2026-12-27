@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict'
 import { before, test } from 'node:test'
 import { newSchedule, knownSchedule, review } from '../../supabase/functions/practice/schedule.ts'
+import { setLanguage } from '../src/lib/i18n.ts'
 import { earnedBetween, rankFor, rewardsFrom, type Activity, type Day } from '../src/lib/rewards.ts'
 import { startDatabase } from './fake-supabase.ts'
 
+setLanguage('en')
 const { db, as } = await startDatabase()
 const sam = '00000000-0000-0000-0000-000000000002'
 const eva = '00000000-0000-0000-0000-000000000003'

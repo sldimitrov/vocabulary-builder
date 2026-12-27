@@ -2,6 +2,7 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isRight, type Kind, type Question, type Result } from '../../supabase/functions/practice/rules.ts'
+import { t, tx, type Text } from './lib/i18n.ts'
 import { posName } from './lib/words.ts'
 import { useOptionKeys, type Finish } from './lib/play.ts'
 import { playAnswer, setSounds, soundsOn } from './lib/sound.ts'
@@ -11,16 +12,17 @@ import { SpellBoxes } from './SpellBoxes.tsx'
 import type { useSaveRound } from './lib/practice.ts'
 import { EarnedPanel } from './Rewards.tsx'
 import { Dots, Failed, Loader } from './Status.tsx'
+import { WordLinkTo, type WordHost } from './WordPage.tsx'
 
 export function Screen({ title, aside, failed = false, children }: { title: string; aside?: ReactNode; failed?: boolean; children: ReactNode }) {
   return (
     <main className="play">
       <header className="play-head">
-        <Link to="/" className="leave" aria-label="Leave" title="Leave"><Icon name="cross" size={24} /></Link>
+        <Link to="/" className="leave" aria-label={t('Leave')} title={t('Leave')}><Icon name="cross" size={24} /></Link>
         <h1>{title}</h1>
         <div className="play-aside">{aside}<SoundSwitch /></div>
       </header>
-      {failed && <p className="notice" role="status">Some of your answers weren’t saved. You can keep going.</p>}
+      {failed && <p className="notice" role="status">{t('Some of your answers weren’t saved. You can keep going.')}</p>}
       {children}
     </main>
   )
@@ -33,7 +35,7 @@ function SoundSwitch() {
     setOn(!on)
     playAnswer(true) // lets them hear what they turned on
   }
-  const label = on ? 'Turn sounds off' : 'Turn sounds on'
+  const label = on ? t('Turn sounds off') : t('Turn sounds on')
   return <button type="button" className="sounds" aria-label={label} title={label} onClick={change}><Icon name={on ? 'sound' : 'mute'} size={22} /></button>
 }
 
@@ -42,7 +44,7 @@ export function Waiting({ title, failed, retry }: { title: string; failed: boole
   return (
     <Screen title={title}>
       {failed ? (
-        <Failed retry={retry}>We couldn’t start this round.</Failed>
+        <Failed retry={retry}>{t('We couldn’t start this round.')}</Failed>
       ) : (
         <Loader />
       )}
@@ -62,35 +64,37 @@ export function Meter({ part, className = '' }: { part: number; className?: stri
 
 export type Missed = { wordId: string | null; term: string; answer: string }
 
-export function Finished({ title, finish, save, again, missed = [], children }: {
+export function Finished({ title, finish, save, again, missed = [], host, children }: {
   title: string
   finish: Finish
   save: Pick<ReturnType<typeof useSaveRound>, 'failed' | 'earned'>
   again: { label: string; run: () => void }
   missed?: Missed[]
+  /** Where the missed words open. */
+  host?: WordHost
   children: (result: Result) => ReactNode
 }) {
   const { result } = finish
   return (
     <Screen title={title} failed={save.failed}>
       <div className="finish">
-        {!result && !finish.failed && <Dots label="Saving your round" />}
+        {!result && !finish.failed && <Dots label={t('Saving your round')} />}
         {finish.failed && (
-          <Failed retry={finish.retry}>We couldn’t save this round.</Failed>
+          <Failed retry={finish.retry}>{t('We couldn’t save this round.')}</Failed>
         )}
         {result && <div role="status">{children(result)}</div>}
         {save.earned && save.earned.earned.xp > 0 && <EarnedPanel {...save.earned} />}
         <div className="buttons">
           <button type="button" className="primary" onClick={again.run}><Icon name="repeat" />{again.label}</button>
-          <Link to="/" className="button"><Icon name="home" />Back to home</Link>
+          <Link to="/" className="button"><Icon name="home" />{t('Back to home')}</Link>
         </div>
         {missed.length > 0 && (
           <section className="missed">
-            <h3>Words you missed</h3>
+            <h3>{t('Words you missed')}</h3>
             <ul>
               {missed.map((word) => (
                 <li key={word.term}>
-                  {word.wordId ? <Link to="/words/$wordId" params={{ wordId: word.wordId }}>{word.term}</Link> : word.term} means {word.answer}
+                  {tx('{word} means {meaning}', { word: word.wordId ? <WordLinkTo id={word.wordId} host={host}>{word.term}</WordLinkTo> : word.term, meaning: word.answer })}
                 </li>
               ))}
             </ul>
@@ -105,10 +109,10 @@ export function Score({ result, detail }: { result: Result; detail: string }) {
   const score = result.score ?? 0
   return (
     <>
-      <h2><Marked>{score} points</Marked></h2>
+      <h2><Marked>{t('{score} points', { score })}</Marked></h2>
       <p>
         {detail}
-        {result.best !== null && (score > result.best ? ` New best, up from ${result.best}.` : ` Your best is ${result.best}.`)}
+        {result.best !== null && ` ${t(score > result.best ? 'New best, up from {best}.' : 'Your best is {best}.', { best: result.best })}`}
       </p>
     </>
   )
@@ -116,7 +120,7 @@ export function Score({ result, detail }: { result: Result; detail: string }) {
 
 // Questions -------------------------------------------------------------------------------------
 
-const ASK: Record<Kind, string> = {
+const ASK: Record<Kind, Text> = {
   meaning: 'What does it mean?',
   word: 'Which word is this?',
   synonym: 'Which word means the same?',
@@ -153,7 +157,7 @@ export function Quiz({ title, asked, failed, onAnswer, onDone }: {
     if (!right && at < asked.length) setQueue([...queue, current])
   }
   return (
-    <Screen title={title} aside={`${at + 1} of ${queue.length}`} failed={failed}>
+    <Screen title={title} aside={t('{n} of {total}', { n: at + 1, total: queue.length })} failed={failed}>
       <Meter part={at / queue.length} />
       <QuestionCard key={at} question={current.question} run={run} onAnswer={answer} onNext={() => (at + 1 < queue.length ? setAt(at + 1) : onDone())} />
     </Screen>
@@ -186,7 +190,7 @@ function QuestionCard({ question, run, onAnswer, onNext }: { question: Question;
 
   return (
     <article className="question" ref={card} tabIndex={-1}>
-      <p className="ask">{ASK[kind]}</p>
+      <p className="ask">{t(ASK[kind])}</p>
       {WORD_PROMPT.has(kind) ? <h2 className="headword">{prompt} <Speak text={prompt} /></h2> : <h2 className="clue">{prompt}</h2>}
       {(question.pos || question.hint) && (
         <p className="pos">{question.pos && posName(question.pos)}{question.hint && <span className="hint">{question.hint}</span>}</p>
@@ -203,14 +207,14 @@ function QuestionCard({ question, run, onAnswer, onNext }: { question: Question;
           {given !== null && (
             <>
               <p className={right ? 'verdict right' : 'verdict wrong'}>
-                <Icon name={right ? 'check' : 'cross'} />{!right ? `The answer is “${answer}”` : exact || !typed ? 'Correct' : `Correct. It’s written “${answer}”`}
-                {right && run >= 3 && <span className="run">{run} in a row</span>}
+                <Icon name={right ? 'check' : 'cross'} />{!right ? t('The answer is “{answer}”', { answer }) : exact || !typed ? t('Correct') : t('Correct. It’s written “{answer}”', { answer })}
+                {right && run >= 3 && <span className="run">{t('{n} in a row', { n: run })}</span>}
               </p>
               <p><b>{question.reveal.lemma}</b> {question.reveal.gloss}</p>
             </>
           )}
         </div>
-        {given !== null && <button ref={next} type="button" className="primary" onClick={onNext}>Next<Icon name="next" /></button>}
+        {given !== null && <button ref={next} type="button" className="primary" onClick={onNext}>{t('Next')}<Icon name="next" /></button>}
       </div>
     </article>
   )

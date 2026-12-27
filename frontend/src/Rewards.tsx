@@ -2,21 +2,20 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Icon } from './Icon.tsx'
+import { formatNumber, t, tx } from './lib/i18n.ts'
 import { useRewards } from './lib/queries.ts'
 import { ALL_QUESTS_XP, DAILY_GOAL, MATERIALS, QUEST_XP, type Earned, type Rewards, type Stamp } from './lib/rewards.ts'
 import { Marked, Meter } from './Play.tsx'
 import { Flame, StampArt } from './Stamp.tsx'
 import { Failed, Loader } from './Status.tsx'
 
-const number = (n: number) => n.toLocaleString('en')
-
 export function RankBar({ rewards: { rank, xp } }: { rewards: Rewards }) {
   return (
     <div className="rank">
       <span className="rank-number" aria-hidden="true">{rank.number}</span>
-      <p><strong>{rank.title}</strong> <small>rank {rank.number}</small></p>
+      <p><strong>{rank.title}</strong> <small>{t('rank {n}', { n: rank.number })}</small></p>
       <Meter part={rank.to === null ? 1 : (xp - rank.from) / (rank.to - rank.from)} />
-      <small>{rank.to === null ? `${number(xp)} XP, the highest rank there is` : `${number(rank.to - xp)} XP to the next rank`}</small>
+      <small>{rank.to === null ? t('{n} XP, the highest rank there is', { n: formatNumber(xp) }) : t('{n} XP to the next rank', { n: formatNumber(rank.to - xp) })}</small>
     </div>
   )
 }
@@ -27,7 +26,7 @@ export function Progress({ rewards }: { rewards: Rewards }) {
   const earned = stamps.reduce((sum, stamp) => sum + stamp.tier + 1, 0)
   return (
     <section className="section" aria-labelledby="progress-title">
-      <h2 id="progress-title">Your progress</h2>
+      <h2 id="progress-title">{t('Your progress')}</h2>
       <div className="progress">
         <div className="panel">
           <RankBar rewards={rewards} />
@@ -35,22 +34,22 @@ export function Progress({ rewards }: { rewards: Rewards }) {
             <li>
               <Flame lit={practisedToday} />
               <span>
-                <strong>{streak} {streak === 1 ? 'day' : 'days'} in a row</strong>
-                <small>{practisedToday ? 'Come back tomorrow to keep it going' : streak ? 'Practise today to keep it' : 'Practise today to start'}</small>
+                <strong>{streak === 1 ? t('1 day in a row') : t('{n} days in a row', { n: streak })}</strong>
+                <small>{practisedToday ? t('Come back tomorrow to keep it going') : streak ? t('Practise today to keep it') : t('Practise today to start')}</small>
               </span>
             </li>
             <li>
               <Icon name="target" size={28} />
               <span>
-                <strong>{number(xpToday)} XP today</strong>
-                <small>{xpToday >= DAILY_GOAL ? 'Daily goal reached' : `The daily goal is ${DAILY_GOAL}`}</small>
+                <strong>{t('{n} XP today', { n: formatNumber(xpToday) })}</strong>
+                <small>{xpToday >= DAILY_GOAL ? t('Daily goal reached') : t('The daily goal is {n}', { n: DAILY_GOAL })}</small>
               </span>
             </li>
             <li>
               <Icon name="stamp" size={28} />
               <span>
-                <Link to="/stamps">{earned} {earned === 1 ? 'stamp' : 'stamps'}</Link>
-                <small>See your collection</small>
+                <Link to="/stamps">{earned === 1 ? t('1 stamp') : t('{n} stamps', { n: earned })}</Link>
+                <small>{t('See your collection')}</small>
               </span>
             </li>
           </ul>
@@ -64,32 +63,32 @@ export function Progress({ rewards }: { rewards: Rewards }) {
 function Quests({ rewards: { quests } }: { rewards: Rewards }) {
   return (
     <div className="panel quests">
-      <h3><Icon name="list" />Today’s quests</h3>
+      <h3><Icon name="list" />{t('Today’s quests')}</h3>
       <ul>
         {quests.map((quest) => (
           <li key={quest.id} className={quest.done ? 'done' : ''}>
             <span className="tick">{quest.done && <Icon name="check" />}</span>
             {quest.done ? <span><Marked>{quest.title}</Marked></span> : <Link to={quest.to}>{quest.title}</Link>}
-            <small>{quest.done ? 'Done' : `+${QUEST_XP} XP`}</small>
+            <small>{quest.done ? t('Done') : t('+{n} XP', { n: QUEST_XP })}</small>
             {!quest.done && quest.target > 1 && <Towards value={quest.value} target={quest.target} />}
           </li>
         ))}
       </ul>
-      <small>{quests.every((q) => q.done) ? `All done, with ${ALL_QUESTS_XP} XP extra. New ones tomorrow.` : `Finish all three for ${ALL_QUESTS_XP} XP extra.`}</small>
+      <small>{quests.every((q) => q.done) ? t('All done, with {n} XP extra. New ones tomorrow.', { n: ALL_QUESTS_XP }) : t('Finish all three for {n} XP extra.', { n: ALL_QUESTS_XP })}</small>
     </div>
   )
 }
 
 function Towards({ value, target }: { value: number; target: number }) {
   const reached = Math.min(value, target)
-  return <div className="towards"><Meter part={reached / target} /><small>{number(reached)} of {number(target)}</small></div>
+  return <div className="towards"><Meter part={reached / target} /><small>{t('{n} of {total}', { n: formatNumber(reached), total: formatNumber(target) })}</small></div>
 }
 
 // The collection --------------------------------------------------------------------------------
 
 export function Stamps({ userId }: { userId: string }) {
   const { rewards, isError, refetch } = useRewards(userId)
-  if (isError) return <main><Failed retry={refetch}>We couldn’t load your stamps.</Failed></main>
+  if (isError) return <main><Failed retry={refetch}>{t('We couldn’t load your stamps.')}</Failed></main>
   if (!rewards) return <main><Loader /></main>
 
   const { stamps } = rewards
@@ -98,8 +97,8 @@ export function Stamps({ userId }: { userId: string }) {
   return (
     <main className="stack">
       <div>
-        <h1>Stamps</h1>
-        <p>{earned} of {all} collected. Most come in four materials: pencil, ink, marker, then foil.</p>
+        <h1>{t('Stamps')}</h1>
+        <p>{t('{earned} of {all} collected. Most come in four materials: pencil, ink, marker, then foil.', { earned, all })}</p>
       </div>
       <RankBar rewards={rewards} />
       <ul className="album">
@@ -110,8 +109,8 @@ export function Stamps({ userId }: { userId: string }) {
               <h2>{stamp.title}</h2>
               <StampProgress stamp={stamp} />
               {stamp.tiers > 1 && (
-                <span className="pips" role="img" aria-label={`${stamp.tier + 1} of ${stamp.tiers} earned`}>
-                  {Array.from({ length: stamp.tiers }, (_, tier) => <i key={tier} className={tier <= stamp.tier ? `m${tier}` : ''} title={MATERIALS[tier]} />)}
+                <span className="pips" role="img" aria-label={t('{n} of {total} earned', { n: stamp.tier + 1, total: stamp.tiers })}>
+                  {Array.from({ length: stamp.tiers }, (_, tier) => <i key={tier} className={tier <= stamp.tier ? `m${tier}` : ''} title={t(MATERIALS[tier])} />)}
                 </span>
               )}
             </div>
@@ -123,7 +122,7 @@ export function Stamps({ userId }: { userId: string }) {
 }
 
 function StampProgress({ stamp: { next, about, value, hidden } }: { stamp: Stamp }) {
-  if (!next) return <small>{about}{!hidden && '. Complete.'}</small>
+  if (!next) return <small>{about}{!hidden && `. ${t('Complete.')}`}</small>
   return (
     <>
       <small>{next.about}</small>
@@ -148,18 +147,18 @@ function CountUp({ to }: { to: number }) {
     }, 30)
     return () => clearInterval(timer)
   }, [to, still])
-  return <><span aria-hidden="true">{number(value)}</span><span className="sr">{number(to)}</span></>
+  return <><span aria-hidden="true">{formatNumber(value)}</span><span className="sr">{formatNumber(to)}</span></>
 }
 
 export function EarnedPanel({ earned, rewards }: { earned: Earned; rewards: Rewards }) {
   return (
     <>
-      <section className="panel earned" aria-label="What you earned">
-        <p className="earned-xp">+<CountUp to={earned.xp} /> XP</p>
+      <section className="panel earned" aria-label={t('What you earned')}>
+        <p className="earned-xp">{tx('+{n} XP', { n: <CountUp to={earned.xp} /> })}</p>
         {earned.quests.length > 0 && (
           <ul>
-            {earned.quests.map((quest) => <li key={quest.id}><Icon name="check" /><span>{quest.title}</span><small>+{QUEST_XP} XP</small></li>)}
-            {earned.allQuests && <li><Icon name="check" /><span>All of today’s quests</span><small>+{ALL_QUESTS_XP} XP</small></li>}
+            {earned.quests.map((quest) => <li key={quest.id}><Icon name="check" /><span>{quest.title}</span><small>{t('+{n} XP', { n: QUEST_XP })}</small></li>)}
+            {earned.allQuests && <li><Icon name="check" /><span>{t('All of today’s quests')}</span><small>{t('+{n} XP', { n: ALL_QUESTS_XP })}</small></li>}
           </ul>
         )}
         <RankBar rewards={rewards} />
@@ -193,7 +192,7 @@ function Ceremony({ earned: { stamps, rankUp } }: { earned: Earned }) {
     <dialog ref={dialog} className="ceremony" aria-labelledby="ceremony-title">
       <Burst />
       <div className="ceremony-body">
-        <h2 id="ceremony-title">{single ? 'A new stamp' : stamps.length ? `${stamps.length} new stamps` : 'A new rank'}</h2>
+        <h2 id="ceremony-title">{single ? t('A new stamp') : stamps.length ? t('{n} new stamps', { n: stamps.length }) : t('A new rank')}</h2>
         {stamps.length > 0 && (
           <ul className={single ? 'struck single' : 'struck'}>
             {stamps.map((stamp, i) => (
@@ -205,10 +204,10 @@ function Ceremony({ earned: { stamps, rankUp } }: { earned: Earned }) {
             ))}
           </ul>
         )}
-        {rankUp && <p className="new-rank"><span className="rank-number" aria-hidden="true">{rankUp.number}</span><span>You’re now a <strong><Marked>{rankUp.title}</Marked></strong></span></p>}
+        {rankUp && <p className="new-rank"><span className="rank-number" aria-hidden="true">{rankUp.number}</span><span>{tx('You’re now a {rank}', { rank: <strong><Marked>{rankUp.title}</Marked></strong> })}</span></p>}
         <div className="buttons">
-          <button type="button" className="primary" autoFocus onClick={() => dialog.current?.close()}><Icon name="check" />Continue</button>
-          {stamps.length > 0 && <Link to="/stamps" className="button"><Icon name="stamp" />See collection</Link>}
+          <button type="button" className="primary" autoFocus onClick={() => dialog.current?.close()}><Icon name="check" />{t('Continue')}</button>
+          {stamps.length > 0 && <Link to="/stamps" className="button"><Icon name="stamp" />{t('See collection')}</Link>}
         </div>
       </div>
     </dialog>

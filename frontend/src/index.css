@@ -96,6 +96,7 @@ label { display: grid; gap: 0.35rem; font-weight: 600; }
 main { max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem calc(4rem + var(--bar)); }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem 0; }
 .top nav { display: flex; gap: 0.25rem; }
+.top-end { display: flex; align-items: center; }
 .top nav a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.9rem; border-radius: 99px; color: var(--soft); font-weight: 600; text-decoration: none; }
 .top nav a:hover { color: var(--ink); background: var(--rule); }
 .top nav a[aria-current] { background: var(--pen-wash); color: var(--pen); }
@@ -486,6 +487,7 @@ kbd { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.
 .ticks { display: grid; gap: 0.7rem; }
 .ticks li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.7rem; }
 .ticks .glyph { margin-top: 0.25rem; color: var(--right); }
+.story { max-width: 40rem; }
 .foot { display: grid; gap: 0.75rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); color: var(--soft); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 
@@ -508,6 +510,7 @@ kbd { display: grid; flex: none; place-items: center; width: 1.75rem; height: 1.
 .auth .panel h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.015em; }
 .auth header a { justify-self: start; }
 .auth header { display: grid; gap: 1rem; }
+.auth-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .auth .logo img { height: 3.2rem; }
 .auth .logo > img { height: 2.9rem; }
 @media (min-width: 50rem) {
